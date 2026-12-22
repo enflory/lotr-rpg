@@ -10,9 +10,15 @@ import { setFlag, hasFlag, setObjective } from '../state/GameState.js';
 import { ROAD_Y, RIDER_EXIT_X, GILDOR_SPOT, ELF_SPOTS } from '../data/zones/woodyend.js';
 import { sfx } from '../audio/sound.js';
 
-const RIDER_SPEED = 88; // px/sec — faster than the player's 72
+export const RIDER_SPEED = 88; // px/sec — faster than the player's 72
 const TRIGGER_TILE_X = 11;
 const CATCH_RANGE = 22; // px, horizontal
+
+/**
+ * While he is on the road there is no outrunning him: WorldScene allows no
+ * hurrying, and the arrow keeps quiet. The only way out is into the ferns.
+ */
+export const hunted = (scene) => !!scene.riderEvent?.rider;
 
 function roadCenterY(x) {
   const tx = Math.min(ROAD_Y.length - 1, Math.max(0, Math.floor(x / TILE_SIZE)));

@@ -64,7 +64,7 @@ describe('touch control state', () => {
   beforeEach(() => _resetTouchControls());
 
   it('reports no movement until a pad is driven', () => {
-    expect(touchDirection()).toEqual({ up: false, down: false, left: false, right: false });
+    expect(Object.values(touchDirection())).toEqual([false, false, false, false, false]);
   });
 
   it('is inactive on a device that never asked for it', () => {
@@ -74,7 +74,7 @@ describe('touch control state', () => {
   it('clears held directions when a scene hides the pad', () => {
     Object.assign(touchDirection(), { right: true, down: true });
     setTouchControlsVisible(false);
-    expect(touchDirection()).toEqual({ up: false, down: false, left: false, right: false });
+    expect(Object.values(touchDirection())).toEqual([false, false, false, false, false]);
   });
 
   it('unsubscribes button listeners', () => {

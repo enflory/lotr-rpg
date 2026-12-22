@@ -7,6 +7,7 @@
 // warm pool under the lamp at the ferry landing. None of them touch the
 // dialogue panel or the banner, which sit far above them.
 import { T } from '../data/tileTypes.js';
+import { firelight } from './firelight.js';
 
 // Screen-fixed art is placed in the old 320x240 coordinates and scaled about
 // the centre of the 960x720 canvas, so it carries the same offset as the UI.
@@ -45,12 +46,7 @@ export function createNight(scene) {
   for (let ty = 0; ty < scene.zone.map.length; ty++)
     for (let tx = 0; tx < scene.zone.map[ty].length; tx++) {
       if (scene.zone.map[ty][tx] !== T.LANTERN) continue;
-      const glow = scene.add
-        .ellipse(tx * 16 + 8, ty * 16 + 10, 74, 52, 0xffc46a, 0.22)
-        .setDepth(852)
-        .setBlendMode('ADD')
-        .setAlpha(0);
-      lamps.push(glow);
+      lamps.push(firelight(scene, tx * 16 + 8, ty * 16 + 6, 852, 0, 0.8));
     }
 
   return { tint, wisps, lamps, risen: false };
@@ -68,7 +64,7 @@ export function raiseNight(scene, night, duration = 1600) {
       ? scene.tweens.add({ targets: target, alpha: to, duration, ease: 'Sine.easeInOut' })
       : target.setAlpha(to);
   up(night.tint, 1);
-  for (const lamp of night.lamps) up(lamp, 1);
+  for (const lamp of night.lamps) up(lamp, 0.8);
   for (const { wisp, x, drift, span } of night.wisps) {
     up(wisp, 1);
     // Each wisp crosses its own stretch of ground and starts again; the fog
@@ -83,4 +79,22 @@ export function raiseNight(scene, night, duration = 1600) {
       ease: 'Sine.easeInOut',
     });
   }
+}
+
+/** The dark bundle on the far stage: a hood, a humped back, and nothing else to see. */
+export function drawBundle(scene) {
+  const g = scene.add.graphics().setDepth(858).setAlpha(0);
+  const r = (x, y, w, h, c) => g.fillStyle(c).fillRect(x, y, w, h);
+  // A cloak on hands and knees: high in the haunch, the hood down at the boards.
+  g.fillStyle(0x000000, 0.35).fillEllipse(0, 1, 30, 6);
+  const back = [3, 5, 7, 8, 10, 11, 12, 12, 13, 13, 13, 12, 12, 11, 10, 9, 8, 8, 7, 7, 8, 8, 8, 7, 5, 3];
+  back.forEach((h, n) => {
+    r(n - 13, -h, 1, h, 0x07080d);
+    r(n - 13, -h, 1, 1, 0x2c3648);
+  });
+  r(-9, -6, 1, 5, 0x161b26);
+  r(-2, -9, 1, 8, 0x161b26);
+  r(9, -5, 3, 3, 0x000000);
+  r(4, -1, 6, 1, 0x07080d);
+  return g;
 }

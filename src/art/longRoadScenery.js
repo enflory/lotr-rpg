@@ -1,7 +1,9 @@
 // Atmosphere and landmarks for the long road. The ground is ordinary tilework;
 // what is added here is weather, the flat stone, the trolls and the camp fire.
 // Every object is given a depth when it is created (the baked ground sits at 3).
-import { drawTroll, drawRuneStone } from './longRoadArt.js';
+import { drawRuneStone } from './longRoadArt.js';
+import { drawStoneTroll } from './wildLandmarks.js';
+import { campFire } from './firelight.js';
 
 // A small integer hash, so the two axes of one scatter are independent.
 export const rnd = (i, n) => {
@@ -76,24 +78,7 @@ export function drawLongRoadScenery(s) {
     });
     const px = 39 * 16 + 8,
       py = 27 * 16 + 12;
-    fx.glow = s.add
-      .circle(px, py, 34, 0xff8c30, 0.16)
-      .setDepth(27 * 16 + 30)
-      .setBlendMode(1);
-    s.tweens.add({ targets: fx.glow, alpha: 0.26, scale: 1.12, duration: 420, yoyo: true, repeat: -1 });
-    fx.flames = s.add.graphics({ x: px, y: py + 2 }).setDepth(27 * 16 + 20);
-    fx.flames.fillStyle(0xc83c1c).fillTriangle(-6, 0, 6, 0, 0, -15);
-    fx.flames.fillStyle(0xf08a28).fillTriangle(-4, 0, 4, 0, 0, -12);
-    fx.flames.fillStyle(0xfadc6c).fillTriangle(-2, 0, 2, 0, 0, -8);
-    s.tweens.add({
-      targets: fx.flames,
-      scaleY: 1.25,
-      scaleX: 0.9,
-      duration: 160,
-      yoyo: true,
-      repeat: -1,
-    });
-    fx.fire = [fx.glow, fx.flames];
+    fx.fire = campFire(s, px, py, 27 * 16 + 20);
   }
   if (key === 'trollshaws') {
     drifters(s, 34, {
@@ -106,15 +91,33 @@ export function drawLongRoadScenery(s) {
       depth: 830,
       time: 4200,
     });
-    /** @type {[number, number, 'stooping'|'standing'|'seated'][]} */
+    /** @type {[number, number, 'stooping'|'standing'|'staring'][]} */
     const trolls = [
       [27, 12, 'stooping'],
       [31, 11, 'standing'],
-      [35, 13, 'seated'],
+      [35, 13, 'staring'],
     ];
+    // The trolls' hole: a dark mouth in the rock, its stone door hanging askew.
+    const hole = s.add.graphics({ x: 48 * 16, y: 6 * 16 }).setDepth(6 * 16 + 2);
+    const h = (x, y, w, hh, c) => hole.fillStyle(c).fillRect(x, y, w, hh);
+    h(-8, -20, 32, 20, 0x241812);
+    h(-5, -23, 26, 4, 0x241812);
+    h(-9, -22, 4, 22, 0x8c624a);
+    h(21, -21, 4, 21, 0x5e3d30);
+    h(-6, -26, 28, 4, 0xa47a5d);
+    h(-3, -20, 22, 20, 0x0c0806);
+    for (let i = 0; i < 20; i++) h(10 + Math.round(i * 0.35), -21 + i, 13, 1, i < 2 ? 0xb1a48c : 0x77705f);
+    h(12, -17, 1, 14, 0x4d4a40);
+    h(9, -19, 3, 3, 0x3c2a20);
+    // Gnawed bones by the threshold.
+    for (const [x, y] of [[-14, 3], [-2, 6], [26, 5]]) {
+      h(x, y, 6, 1, 0xd9ceb0);
+      h(x - 1, y - 1, 2, 3, 0xe8dfc6);
+      h(x + 5, y - 1, 2, 3, 0xc2b594);
+    }
     for (const [tx, ty, kind] of trolls) {
       const g = s.add.graphics({ x: tx * 16, y: ty * 16 }).setDepth(ty * 16 + 6);
-      drawTroll(g, kind);
+      drawStoneTroll(g, kind);
     }
   }
   if (key === 'bruinen') {

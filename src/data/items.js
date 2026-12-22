@@ -23,7 +23,7 @@ export const ITEMS = {
     desc: 'Bilbo’s small elven blade, in its old sheath. It glows when Orcs are near.',
   },
   mithril_coat: {
-    name: 'Mithril Coat',
+    name: 'Coat of Dwarf-mail', // nobody calls it mithril before Moria
     desc: 'A shirt of silver rings, light as linen. Bilbo’s gift, to be worn out of sight.',
   },
 };

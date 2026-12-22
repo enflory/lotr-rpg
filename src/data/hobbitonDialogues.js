@@ -35,14 +35,15 @@ export const HOBBITON_DIALOGUES = {
       {
         when: (f) => f.metGandalf,
         lines: [
+          'Selling up! To Lobelia,\nof all the hobbits in\nthe four Farthings.',
           'Off to Buckland, is it?\nWell. Somebody has to\nempty the pantry first.',
           'Fredegar and I will see\nthe cart loaded. You just\nmind the road, Frodo.',
         ],
       },
       {
+        // Nobody has heard of selling Bag End until Gandalf has been.
         lines: [
-          'Selling up! To Lobelia,\nof all the hobbits in\nthe four Farthings.',
-          'Still. A Baggins back in\nBuckland. Your mother\nwould have laughed.',
+          "You still keep Bilbo's birthday, every\nSeptember, and him gone all these years!\nI never miss the supper.",
         ],
       },
     ],
@@ -62,6 +63,7 @@ export const HOBBITON_DIALOGUES = {
       {
         when: (f) => !f.crossedFerry && f.metGandalf,
         lines: [
+          'Buckland! You were brought up there,\nI know. It still seems a long\nway to go for a quiet life.',
           "I'm no walker, Frodo, and I\nsay so plainly. But I can\ncarry a box to a cart.",
           'Folco and I will have Bag End\nbare by Thursday. Lobelia can\nhave the dust.',
         ],
@@ -69,7 +71,7 @@ export const HOBBITON_DIALOGUES = {
       {
         when: (f) => !f.crossedFerry,
         lines: [
-          'Buckland! You were born there,\nI know. It still seems a long\nway to go for a quiet life.',
+          'You are off walking at night again, they\nsay, all over the Shire. Not for me. I\nam fond of a chair.',
         ],
       },
       // and at Crickhollow, the lines he already had
@@ -85,6 +87,12 @@ export const HOBBITON_DIALOGUES = {
         lines: [
           'Free food and fireworks.\nMother says we are to\nstay to the very end.',
           'And to take note of the\nsilver.',
+        ],
+      },
+      {
+        when: (f) => !f.metGandalf,
+        lines: [
+          'Fifty is a good age to think of selling,\nBaggins. Mother has the curtains chosen.',
         ],
       },
       {
@@ -132,7 +140,7 @@ export const HOBBITON_DIALOGUES = {
       {
         lines: [
           'Hay in, corn nearly, and\na fine crop of mushrooms\nif the rain holds off.',
-          'My Rose is up at the\nDragon most evenings.\nSam Gamgee knows.',
+          'My Rose is about the yard somewhere.\nSam Gamgee knows the way here, right\nenough.',
         ],
       },
     ],
@@ -172,7 +180,7 @@ export const HOBBITON_DIALOGUES = {
       {
         when: (f) => !f.prologueDone,
         lines: [
-          'The pavilion is built right\nround it — the tree stands\ninside the tent.',
+          'The pavilion is built right\nround it, and the tree stands\ninside the tent.',
           'Lanterns hang in every\nbough, waiting for dark.',
         ],
       },
@@ -192,13 +200,14 @@ export const HOBBITON_DIALOGUES = {
         when: (f) => !f.prologueDone,
         lines: [
           "Gandalf's rockets are\nstacked in the ring of\nstones, fuses out.",
-          'Squibs, crackers, backarappers,\nsparklers, torches, dwarf-candles,\nelf-fountains and goblin-barkers.',
+          'They say he has made birds that sing as\nthey burn, and trees of smoke that\nflower and drop petals.',
+          'And one great red thing under a cloth,\nwhich no one is to touch until it is\ntime for supper.',
         ],
       },
       {
         lines: [
           'A ring of blackened stones.\nGrass has grown back over\nseventeen winters.',
-          'They still talk in Bywater\nabout the dragon that went\nover like an express train.',
+          'They still talk in Bywater\nabout the red-gold dragon, and\nwho was first under the table.',
         ],
       },
     ],
@@ -247,7 +256,7 @@ export const HOBBITON_DIALOGUES = {
     name: 'Bagshot Row',
     lines: [
       'Three holes under the Hill.\nNumber Three is the Gaffer\nGamgee’s, and Sam’s.',
-      'The Row was dug from the\nspoil of Bag End itself.\nHence the name.',
+      'When they dug out Bag End, all the earth\nwas shot down here, and so the Row got\nits name.',
     ],
   },
 
@@ -258,11 +267,59 @@ export const HOBBITON_DIALOGUES = {
 
   /* ── Inside Bag End ────────────────────────────────────────────────── */
 
+  // Bilbo's parting gifts, each with its label. The names and the barbs are the
+  // book's; the ones here were mislaid, as such things are.
+  gift_umbrella: {
+    name: 'An Umbrella',
+    lines: [
+      'Bilbo tied a label to it: for Adelard\nTook, for his VERY OWN. Adelard had gone\nhome with a good many that were not.',
+    ],
+  },
+  gift_basket: {
+    name: 'A Waste-paper Basket',
+    lines: [
+      'The label has Dora Baggins on it, and a\nword about all her letters. She had been\nsending good advice for fifty years.',
+    ],
+  },
+  gift_pen: {
+    name: 'A Gold Pen and Ink-bottle',
+    lines: [
+      'Labelled for Milo Burrows, who has owed\nBilbo a reply for years. A broad hint,\nand a very handsome one.',
+    ],
+  },
+  gift_mirror: {
+    name: 'A Round Mirror',
+    lines: [
+      'Angelica Baggins was to have this from\nBilbo. She was young then, and never\npassed a mirror without stopping.',
+    ],
+  },
+  gift_bookcase: {
+    name: 'The Key of a Bookcase',
+    lines: [
+      'It goes with an EMPTY bookcase, for Hugo\nBracegirdle. Many of Bilbo’s books had\ngone to Hugo’s house. Few came home.',
+    ],
+  },
+  gift_wine: {
+    name: 'A Bottle of Old Winyards',
+    lines: [
+      'Last of the dozen meant for old Rory\nBrandybuck. A red from the Southfarthing\nthat Bungo put in the cellar himself.',
+    ],
+  },
+
+  examine_voice: {
+    name: 'The End of the Row',
+    lines: [
+      "The Gaffer's voice, round the corner:\n'You've missed him, sir. Off since the\nmorning, and he took my lad along.'",
+      'Another voice answers. It is strange,\nand somehow unpleasant, and you cannot\nmake out the words.',
+      "'I'm no hand at messages. Good night!'\nFootsteps go off down the Hill, and not\nup it. You are glad.",
+    ],
+  },
+
   examine_map: {
     name: 'The Map',
     lines: [
-      'A map of Wilderland, pinned\nup and pencilled over: the\nMisty Mountains, Mirkwood.',
-      'A small red mark far to the\neast, and beside it, in\nBilbo’s hand: "HOME".',
+      'A great map of the Country Round, with\na red line wherever Bilbo liked to walk.\nHe must have worn out a pen on it.',
+      'One line in the same ink runs east off\nthe edge of the paper. He never drew\nwhere it went.',
     ],
   },
 
@@ -270,7 +327,7 @@ export const HOBBITON_DIALOGUES = {
     name: 'The Walking Sticks',
     lines: [
       'A stand of them by the\ndoor, thorn and ash, each\none worn to a hand.',
-      'The shortest has been cut\ndown twice. It went to the\nLonely Mountain and back.',
+      'Bilbo ran off to the Mountain without\none, or a hat, or a handkerchief. He\nnever forgot it again.',
     ],
   },
 
@@ -285,7 +342,7 @@ export const HOBBITON_DIALOGUES = {
   examine_hall: {
     name: 'The Hall',
     lines: [
-      'A comfortable tunnel without\nsmoke: panelled walls, tiled\nfloor, and pegs, and pegs.',
+      'Panelled walls and a tiled floor, and a\nlong row of pegs. Hobbits are fond of\nvisitors, and visitors bring hats.',
       'It runs straight into the\nHill, and the best rooms all\nopen off the left of it.',
     ],
   },
@@ -296,13 +353,13 @@ export const HOBBITON_DIALOGUES = {
       {
         when: (f) => !f.metGandalf,
         lines: [
-          'A heavy envelope on the\nmantel, sealed, addressed\nto Frodo in a shaky hand.',
-          'Gandalf said to leave it\nuntil he came. He has not\ncome yet.',
+          'The envelope Bilbo left on the mantel,\nthe night he went away. You opened it\nseventeen years ago.',
+          'His old magic ring was in it. You have\nkept it on a chain in your pocket ever\nsince, as Gandalf advised.',
         ],
       },
       {
         lines: [
-          'The envelope lies open and\nempty. What was in it is\nin your pocket now.',
+          'The envelope lies open and\nempty. What was in it is\nin your pocket, on its chain.',
           'It weighs no more than a\nring should. It weighs\nnothing like it.',
         ],
       },
@@ -351,7 +408,7 @@ export const HOBBITON_DIALOGUES = {
     name: 'The Causeway',
     lines: [
       'The lane is raised between\ntwo dikes. Step off it and\nyou are in the wet.',
-      'The Marish folk build high\nand keep boats. They are\nreckoned queer for it.',
+      'Folk hereabouts build on the flat, wear\nboots in the wet, and some of them can\neven grow a beard.',
     ],
   },
 

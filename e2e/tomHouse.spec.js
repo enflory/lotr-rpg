@@ -51,7 +51,8 @@ async function cues(page) {
     const s = window.__game.scene.getScene('WorldScene');
     return s.zone.interactions
       .filter((p) => !p.when || p.when(window.__state.flags))
-      .map((p) => p.dialogue);
+      .map((p) => p.dialogue)
+      .filter((key) => key !== 'house_lilies'); // only to be looked at
   });
 }
 async function act(page, key) {

@@ -20,62 +20,6 @@ function terrain(s, paint) {
   s.add.image(0, 0, key).setOrigin(0).setDepth(1);
 }
 
-export function drawBreeGround(s) {
-  terrain(s, (g) => {
-    const map = s.zone.map;
-    const road = (x, y) => map[y]?.[x] === T.PATH;
-    const grass = (x, y) => map[y]?.[x] === T.DOWN_GRASS;
-    const town = s.zoneKey === 'bree';
-    const r = (x, y, w, h, color) => g.fillStyle(color).fillRect(x, y, w, h);
-    map.forEach((row, ty) =>
-      row.forEach((tile, tx) => {
-        const x = tx * 16,
-          y = ty * 16;
-        if (tile === T.DOWN_GRASS || tile === T.LANTERN) {
-          r(x, y, 16, 16, 0x687451);
-          // Short blades, moss and leaf litter sit in broad, quiet colour patches.
-          for (let i = 0; i < 5; i++) {
-            const n = noise(tx, ty, i),
-              dx = n % 14,
-              dy = (n >>> 8) % 14;
-            const colors = [0x606d4b, 0x73805a, 0x78825b, 0x5b6b48];
-            r(x + dx, y + dy, 2 + (n % 3), 1, colors[n % 4]);
-            if (i === 0 && n % 3 === 0) r(x + dx + 1, y + dy - 1, 1, 2, 0x879064);
-          }
-        }
-        if (tile !== T.PATH) return;
-        r(x, y, 16, 16, town ? 0x95856a : 0xa0916c);
-        // Irregular small setts in Bree, scattered pebbles on the open road.
-        for (let i = 0; i < (town ? 4 : 2); i++) {
-          const n = noise(tx, ty, i + 12),
-            dx = n % 11,
-            dy = (n >>> 8) % 12;
-          const w = town ? 3 + (n % 5) : 2 + (n % 2),
-            h = town ? 2 + ((n >>> 4) % 3) : 1;
-          r(x + dx, y + dy + h, w, 1, town ? 0x8b7e67 : 0x8d805e);
-          r(x + dx, y + dy, w, h, [0xa19880, 0x9d947e, 0x938b75, 0xa69b80][n % 4]);
-          if (town) r(x + dx + 1, y + dy, w - 1, 1, 0xaaa087);
-        }
-        // Broken verges soften the grid while keeping all visual road inside
-        // the walkable map. Adjacent path tiles never acquire interior seams.
-        for (let offset = 0; offset < 16; offset += 2) {
-          const d = 1 + (noise(x + offset, y, 8) % 4);
-          if (grass(tx, ty - 1)) r(x + offset, y, 2, d, 0x687451);
-          if (grass(tx, ty + 1)) r(x + offset, y + 16 - d, 2, d, 0x687451);
-          if (grass(tx - 1, ty)) r(x, y + offset, d, 2, 0x687451);
-          if (grass(tx + 1, ty)) r(x + 16 - d, y + offset, d, 2, 0x687451);
-        }
-        if (!town && road(tx - 1, ty) && road(tx + 1, ty)) {
-          // Interrupted wheel wear, not a solid ruler-straight stripe.
-          const n = noise(tx, ty, 27);
-          r(x, y + 5 + (n % 2), 9 + (n % 6), 1, 0x968763);
-          r(x + 3, y + 12, 10, 1, 0x968763);
-        }
-      }),
-    );
-  });
-}
-
 function furniture(s) {
   const map = s.zone.map;
   map.forEach((row, ty) =>
@@ -128,7 +72,7 @@ export function drawBreeInterior(s) {
       row.forEach((tile, tx) => {
         const x = tx * 16,
           y = ty * 16;
-        if (tile === T.FLOOR) {
+        if ([T.FLOOR, T.PROP, T.BED, T.RUG].includes(tile)) {
           for (let i = 0; i < 4; i++) {
             const n = noise(tx, ty * 4 + i);
             r(x, y + i * 4, 16, 4, [0x806040, 0x886744, 0x795a3d, 0x8e6c46][n % 4]);

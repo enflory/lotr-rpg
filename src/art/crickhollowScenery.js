@@ -3,14 +3,6 @@ export function drawCrickhollow(scene, morning) {
   const g=scene.add.graphics().setDepth(3);
   const r=(x,y,w,h,c)=>g.fillStyle(c).fillRect(x,y,w,h);
   if(scene.zoneKey==='crickhollow') {
-    // Irregular grass tufts, clover and fallen leaves leave the lawn open.
-    for(let y=2;y<26;y++) for(let x=2;x<38;x++) {
-      const tile=scene.zone.map[y][x];
-      if(tile!==0 && tile!==1) continue;
-      const n=(x*31+y*17)%13, px=x*16,py=y*16;
-      r(px+n,py+4,1,3,0x647b40);r(px+n-1,py+6,3,1,0x87914d);
-      if(n<3) {r(px+7,py+11,3,1,0xb7b576);r(px+8,py+10,1,3,0xcac78b);}
-    }
     // A long, low thatched cottage, with round doors and warm round windows.
     r(112,80,208,64,0x786446);
     for(let row=0;row<15;row++) {
@@ -58,16 +50,6 @@ export function drawCrickhollow(scene, morning) {
       for(let i=0;i<3;i++) {r(px+3+i*5,py+2,1,10,0x857345);r(px+2+i*5,py+5,3,3,(x+y)%2?0x779052:0x8d9c64);}
     }
     for(const x of [370,434]) {r(x,123,2,12,0x9b8655);r(x-3,123,8,4,0xc2b078);}
-    // A few larger trees break up the hedge rather than filling the open lawn.
-    for(const [tx,ty] of [[4,8],[26,5],[34,11],[7,23],[31,23]]) {
-      const t=scene.add.graphics().setDepth(ty*16+15),x=tx*16+8,y=ty*16+15;
-      t.fillStyle(0x526346).fillRect(x-6,y-34,12,34);
-      t.fillStyle(0xa2a080).fillRect(x-4,y-33,4,30);
-      for(let i=0;i<7;i++) {
-        const width=30-Math.abs(i-3)*5;
-        t.fillStyle(i%2?0x617b43:0x75894a).fillRect(x-width/2,y-52+i*4,width,5);
-      }
-    }
   } else {
     // Woven hearth rug and a continuous supper table, with five place settings.
     r(135,116,142,100,0x7b5241);r(138,119,136,94,0x976b50);

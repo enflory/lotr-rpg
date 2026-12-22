@@ -22,6 +22,7 @@ for (const [label, device] of [
     test.use(device);
 
     test(`the pad walks the hall and A reads the feast (${label})`, async ({ page }) => {
+      test.setTimeout(120000); // fifteen pages, each tapped through
       await continueAt(page, 'rivendellhall', 'fromRooms', through('rv_feast'));
       await expect(page.locator('#touch-pad')).toBeVisible();
       const y0 = await scene(page, (s) => s.player.y);

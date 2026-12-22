@@ -3,7 +3,7 @@
 // roadCenterY() lines up with where the test places the rider.
 
 import { describe, it, expect, beforeEach } from 'vitest';
-import { riderEventUpdate } from '../src/events/riderEvent.js';
+import { hunted, riderEventUpdate } from '../src/events/riderEvent.js';
 import { gameState } from '../src/state/GameState.js';
 import { T, TILE_SIZE } from '../src/data/tileTypes.js';
 import { RIDER_EXIT_X } from '../src/data/zones/woodyend.js';
@@ -104,6 +104,20 @@ describe('arming and trigger', () => {
     expect(scene.riderEvent.phase).toBe('riding');
     expect(scene.riderEvent.rider.x).toBeLessThan(scene.player.x);
     expect(scene.banners[0]).toMatch(/HIDE IN THE FERNS/);
+  });
+
+  it('is a hunt from the moment he appears until he is gone', () => {
+    const scene = makeScene();
+    placePlayer(scene, 5, 14);
+    riderEventUpdate(scene, 0);
+    expect(hunted(scene)).toBe(false); // free to hurry
+    placePlayer(scene, 12, 14);
+    riderEventUpdate(scene, 0);
+    expect(hunted(scene)).toBe(true);
+    scene.riderEvent.rider.x = (RIDER_EXIT_X + 1) * TILE_SIZE;
+    riderEventUpdate(scene, 0);
+    expect(gameState.flags.escapedRider).toBe(true);
+    expect(hunted(scene)).toBe(false);
   });
 
   it('does nothing once the Rider has been escaped', () => {

@@ -6,16 +6,16 @@ const scenes = {
   bree_gate: [
     'Harry Goatleaf',
     [
-      'The gatekeeper raises his lantern.\nFour hobbits, coming up the Road\nafter dark? What brings you here?',
-      'FRODO: We need beds for the night.\nMy name is Underhill. We were\ntold to try the Prancing Pony.',
-      'HARRY: Butterbur will find room.\nFollow the road up into the village.\nMind you, folk will have questions.',
+      'HARRY: Hobbits, and from the Shire by\nthe sound of you. All four! What are you\nafter here, and what are you called?',
+      'FRODO: We want beds at the inn. Is that\nnot enough? HARRY: Names and business\nis only what I am bid to ask.',
+      'HARRY: You will find the Pony up the\nroad. There are others there who may\nask you more than I did.',
     ],
   ],
   bree_welcome: [
     'Barliman Butterbur',
     [
-      'Hobbits from the Shire! Come in,\nMr Underhill. Supper and rooms\nin the north wing, just your size.',
-      'Follow me! A little parlour\nto yourselves, and a hot meal.\nNob will see to your ponies.',
+      'BUTTERBUR: Little Folk, from the Shire!\nOne thing drives out another tonight.\nNow, what name shall I put down?',
+      'FRODO: Underhill will do. BUTTERBUR:\nNow what does that put me in mind of?\nIt is gone. Bob! See to these ponies!',
       'Butterbur ushers all four friends\nthrough the passage. For a moment,\nthe noise of the inn falls away.',
     ],
   ],
@@ -33,8 +33,8 @@ const scenes = {
     'The company of the Pony',
     [
       'Butterbur introduces Mr Underhill.\nTwo local hobbits crowd nearer:\nthey have Underhills in Bree, too!',
-      'FRODO: I am gathering accounts\nof hobbits beyond the Shire.\nPerhaps you can tell me about Bree.',
-      'Questions become stories. Pippin\nsoon has a circle of listeners.\nFrodo notices a hooded man watching.',
+      'FRODO: I am thinking of writing a book,\nabout hobbits outside the Shire. And\nat that they all talk at once.',
+      'Pippin tells how the Town Hole roof fell\nin on fat Will Whitfoot the Mayor. A\nhooded man in the corner is watching.',
     ],
   ],
   bree_song: [
@@ -46,7 +46,7 @@ const scenes = {
       'Frodo climbs onto the table.\nFRODO: Friends! We are very glad\nof your kindness to travellers.',
       'A SONG! someone calls. Frodo\nfinds a comic old tune about an inn,\na moonlit night, a cat and a fiddle.',
       'The company laughs and stamps.\nAgain! Frodo starts the song over,\nand his feet begin to dance.',
-      'At the lively leap, his boot\nslips off the table. He topples;\na tankard rattles to the floor.',
+      'At the lively leap he comes down on a\ntray of mugs, skids, and rolls off the\ntable with a crash of crockery.',
       'Frodo is gone. The music stops.\nFaces turn on Sam and Pippin.\nThe whispering men slip away.',
       'Unseen, Frodo crawls to the dark\ncorner. He removes the Ring beside\nStrider, who has followed every move.',
       'STRIDER: A dangerous trick.\nI have something to tell you,\nin private, before you leave.',
@@ -69,8 +69,8 @@ const scenes = {
       'BARLIMAN: Gandalf left this in\nMidsummer. I meant to send it to\nthe Shire. Business drove it out.',
       'Butterbur brings out a letter.\nFrodo recognizes the writing\non the outside of the folded sheet.',
       'The letter urges Frodo to leave\nquickly and make for Rivendell.\nGandalf hoped to join him on the way.',
-      'He recommends a friend called\nStrider, whose true name is Aragorn,\nand adds a verse about a hidden king.',
-      'Frodo knows the handwriting.\nSam still wants proof that this\nstranger is the friend it describes.',
+      'He names a friend called Strider, whose\ntrue name is Aragorn, and adds a verse\nabout gold that does not glitter.',
+      'It says Butterbur’s memory is a lumber-\nroom, and if he forgets, Gandalf will\nroast him. Sam is not yet convinced.',
       'Butterbur goes to find Nob.\nFrodo returns to Strider,\nwith Sam close beside him.',
     ],
   ],
@@ -99,7 +99,7 @@ const scenes = {
       'Nob brings bolsters and brown\nwoollen mats. A rounded pillow\ncan pass for a sleeping head.',
       'Frodo takes the first bolster.\nThe bed must look occupied\nfrom the dark window above it.',
       'Nob works along the other beds.\nFrodo carries the last bundle\nto the far end of the room.',
-      'Four beds now seem occupied.\nNOB: Back to the parlour fire!\nLet them peep in here if they will.',
+      'Four beds now seem occupied. NOB: And\nmy brown woollen mat for your head, Mr.\nUnderhill! Back to the fire, now.',
     ],
   ],
   bree_watch: [
@@ -124,7 +124,7 @@ const scenes = {
       'Ferny demands twelve silver pennies\nfor a thin, neglected pony.\nButterbur pays and offers restitution.',
       'SAM: There is more kindness in\nthis poor beast than in its owner.\nCome along, Bill. We will see to you.',
       'The packs must be secured gently.\nBill will carry the baggage;\nthe travellers will go on foot.',
-      'Strider joins them on the road.\nBree is awake and watching as\nthe party turns toward the east gate.',
+      'Strider joins them on the road.\nBree is awake and watching as\nthe party turns toward the far gate.',
     ],
   ],
   bree_depart: [
@@ -180,6 +180,7 @@ Object.assign(BREE_DIALOGUES, {
     name: 'The Greenway',
     lines: [
       'The north-south road crosses the\nEast Road beyond the western gate.\nGrass has claimed much of its length.',
+      'In the Eastfarthing they still say\n"Strange as News from Bree". Little\nnews comes down from the North now.',
     ],
   },
   bree_stable: {
@@ -203,6 +204,7 @@ Object.assign(BREE_DIALOGUES, {
     lines: [
       'A local hobbit asks about the\nShire. Men discuss travellers from\nthe south and trouble on the roads.',
       'Sam marvels at the size of the\nroom. A dwarf listens from a table,\nhis tankard scarcely touched.',
+      'They hold that pipe-weed was first\nsmoked in Bree, by hobbits, and not in\nthe Shire at all. Sam will not have it.',
     ],
   },
   bree_fern: {
@@ -221,6 +223,7 @@ Object.assign(BREE_DIALOGUES, {
     name: 'The wild road',
     lines: [
       'The road runs on east, toward\nMidgewater and the Weather Hills.\nStrider knows a way that is not watched.',
+      'Behind lie Bree, and Staddle beyond the\nhill, Combe in its deep valley, and\nArchet on the edge of the Chetwood.',
     ],
   },
 });

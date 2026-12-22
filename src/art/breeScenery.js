@@ -1,7 +1,8 @@
+import { shadeWild } from './wildScenery.js';
 import { gameState } from '../state/GameState.js';
 import { BREE_BUILDINGS } from '../data/zones/bree.js';
 import { T } from '../data/tileTypes.js';
-import { drawBreeGround, drawBreeInterior } from './breeTerrain.js';
+import { drawBreeInterior } from './breeTerrain.js';
 
 function building(s, b) {
   const x = b.x * 16,
@@ -15,11 +16,25 @@ function building(s, b) {
   // Paint the entire solid footprint, including the roof: no generic barn
   // tiles should poke out from behind a shorter decorative facade.
   r(0, -height, w, height, 0x3a3029);
-  r(0, -facade, w, facade, 0xb0a083);
-  r(0, -15, w, 15, 0x716956);
-  for (let yy = -13; yy < -2; yy += 5) {
-    r(0, yy + 4, w, 1, 0x4c4b40);
-    for (let xx = (yy % 2) * 5 + 5; xx < w; xx += 12) r(xx, yy, 1, 4, 0x4c4b40);
+  // Coursed stone, as the houses of the Big Folk in Bree mostly are: rough
+  // blocks of two or three sizes, darker and heavier toward the ground.
+  const STONE = [0x857e6f, 0x928a7a, 0x787163, 0x9a9282, 0x7f786a];
+  const FOOT = [0x655f54, 0x6f685b, 0x5b554b];
+  r(0, -facade, w, facade, 0x565045);
+  for (let yy = -facade, course = 0; yy < 0; yy += 5, course++) {
+    const low = yy > -13;
+    for (let xx = -((course * 7) % 11); xx < w; ) {
+      const len = 7 + ((course * 5 + xx * 3 + b.x) & 7);
+      const from = Math.max(0, xx),
+        to = Math.min(w, xx + len - 1);
+      const tones = low ? FOOT : STONE;
+      const tone = tones[(((course * 13 + xx * 7) % tones.length) + tones.length) % tones.length];
+      if (to > from) {
+        r(from, yy, to - from, 4, tone);
+        r(from, yy, to - from, 1, low ? 0x7b7466 : 0xa59d8c);
+      }
+      xx += len;
+    }
   }
   // Shingled pitched roof, deep eaves, and a narrow lit ridge.
   for (let yy = 0; yy < roof; yy += 4) {
@@ -32,13 +47,21 @@ function building(s, b) {
   r(5, -height, w - 10, 2, 0x9a8059);
   r(0, -facade - 2, w, 4, 0x342921);
   r(0, -facade + 2, w, 3, 0x74644e);
-  for (const xx of [2, w - 5]) r(xx, -facade, 3, facade, 0x413329);
+  // Dressed quoins at the corners.
+  for (let yy = -facade + 5, n = 0; yy < 0; yy += 5, n++)
+    for (const right of [false, true]) {
+      const len = n % 2 ? 8 : 5;
+      r(right ? w - len : 0, yy, len, 4, 0xa29a89);
+      r(right ? w - len : 0, yy + 3, len, 1, 0x736c5d);
+    }
   for (let floor = 0; floor < b.floors; floor++) {
     const yy = -22 - floor * 23;
     if (yy < -facade + 3) continue;
-    r(0, yy + 15, w, 3, 0x4d3a2b);
+    r(0, yy + 15, w, 2, 0x6c6558);
+    r(0, yy + 15, w, 1, 0xaaa291);
     for (let xx = 14; xx < w - 10; xx += 28) {
-      r(xx - 5, yy - 3, 2, 19, 0x584431);
+      r(xx - 4, yy - 5, 18, 3, 0x5a452f);
+      r(xx - 4, yy - 5, 18, 1, 0x856747);
       r(xx - 2, yy - 2, 14, 14, 0x32302a);
       r(xx, yy, 10, 10, 0xc19155);
       r(xx + 1, yy + 1, 8, 7, 0xf4ce7c);
@@ -102,7 +125,6 @@ export function drawBreeScenery(s) {
   const f = gameState.flags;
   const outdoor = ['breegate', 'bree', 'breeroad'].includes(s.zoneKey);
   if (outdoor) {
-    drawBreeGround(s);
     s.zone.map.forEach((row, y) =>
       row.forEach((t, x) => {
         if (t === T.LANTERN) lamp(s, x, y);
@@ -112,6 +134,8 @@ export function drawBreeScenery(s) {
       .rectangle(0, 0, s.mapWidth * 16, s.mapHeight * 16, 0x101f38, f.breeMorning ? 0.04 : 0.38)
       .setOrigin(0)
       .setDepth(3);
+    // The wash lies under everything that stands, so dusk the trees to match.
+    if (!f.breeMorning) shadeWild(s, 0x9099ad);
     if (s.zoneKey === 'bree') {
       BREE_BUILDINGS.forEach((b) => building(s, b));
     }

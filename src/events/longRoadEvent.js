@@ -47,7 +47,7 @@ export const RIDERS_AT = [
 function nightLevel(f, zoneKey) {
   if (zoneKey !== 'weathertop') return 0;
   if (f.frodoWounded) return 0;
-  if (f.fireTale) return 0.34;
+  if (f.fireTale) return 0.52;
   if (f.runeRead) return 0.12;
   return 0;
 }
@@ -107,7 +107,14 @@ function refresh(s) {
   if (s.zoneKey === 'bruinen') {
     const done = !!f.chapter5Complete;
     r.glorfindel?.setVisible(!done);
-    if (r.steed) r.steed.setVisible(!done);
+    // Once across, Asfaloth stands by Frodo until the river comes down.
+    if (r.steed && done)
+      r.steed
+        .setPosition(AT.steedAcross.x * TILE + 8, AT.steedAcross.y * TILE + 12)
+        .setDepth(AT.steedAcross.y * TILE + 14)
+        .setFlipX(true)
+        .play('steed-idle')
+        .setVisible(!f.fordFlooded);
     if (r.block) r.block.body.enable = done;
     if (done) {
       s.followers.forEach((p) => p.setVisible(false).setData('held', true));
@@ -239,7 +246,7 @@ const SCENES = {
         await go(s, friend(s, 'sam'), AT.samAtFire);
         r.fx.fire?.forEach((o) => o.setVisible(true));
         sfx.jingle();
-        await tween(s, r.night, { alpha: 0.34 }, 1600);
+        await tween(s, r.night, { alpha: 0.52 }, 1600);
       });
     if (i === 1) beat(s, () => gesture(s, friend(s, 'sam')));
     if (i === 2)
@@ -249,10 +256,14 @@ const SCENES = {
         if (st) face(st, 'left');
       });
     if (i === 3) beat(s, () => gesture(s, friend(s, 'strider')));
-    // Strider rises and climbs alone to listen; the hobbits keep the fire.
+    // Nobody leaves the fire: he turns them all to face the dark.
     if (i === 4)
       beat(s, async () => {
-        await go(s, friend(s, 'strider'), AT.dellRim);
+        const st = friend(s, 'strider');
+        if (st) {
+          face(st, 'up');
+          await gesture(s, st);
+        }
       });
   },
   road_attack(s, i) {
@@ -261,9 +272,16 @@ const SCENES = {
     const leader = () => r.wraiths?.[2];
     if (i === 0)
       beat(s, async () => {
-        const st = friend(s, 'strider');
-        await go(s, st, AT.dellRim);
-        if (st) face(st, 'up');
+        [s.player, ...s.followers].filter((p) => p.visible).forEach((p) => face(p, 'up'));
+        r.sticks = s.followers
+          .filter((p) => p.visible)
+          .map((p) =>
+            s.add
+              .rectangle(p.x + 6, p.y - 2, 2, 11, 0xb06a28)
+              .setAngle(35)
+              .setDepth(p.y + 30),
+          );
+        await pause(s, 500);
       });
     if (i === 1)
       beat(s, async () => {
@@ -287,7 +305,10 @@ const SCENES = {
         const dest = [36.6, 38, 39.2, 40.4, 41.8];
         await Promise.all([
           ...r.wraiths.map((g, n) => tween(s, g, { x: dest[n] * TILE + 8, y: 25.6 * TILE }, 1700)),
-          ...hobbits().map((p, n) => tween(s, p, { angle: n % 2 ? -80 : 80 }, 600)),
+          // Merry and Pippin throw themselves flat; Sam keeps his feet, by Frodo.
+          ...['merry', 'pippin'].map((k, n) =>
+            friend(s, k) ? tween(s, friend(s, k), { angle: n ? -80 : 80 }, 600) : 0,
+          ),
         ]);
       });
     if (i === 3)
@@ -329,22 +350,37 @@ const SCENES = {
           tween(s, r.sight, { alpha: 0 }, 500),
         ]);
         s.player.setAlpha(1);
-        await tween(s, s.player, { angle: 90 }, 500);
+        // He falls clear of the fire, on the side away from the king.
+        // A mark and not an offset, or he could end up inside the wall of the dell.
+        const fall = { x: AT.frodoFalls.x * TILE + 8, y: AT.frodoFalls.y * TILE };
+        await tween(s, s.player, { angle: 90, ...fall }, 500);
       });
     if (i === 7)
       beat(s, async () => {
         const st = friend(s, 'strider');
         const brand = (dx) =>
           s.add.circle(st.x + dx, st.y - 12, 3, 0xff9a30, 0.95).setDepth(st.y + 40);
+        r.sticks?.forEach((o) => o.destroy());
+        r.sticks = null;
         const brands = [brand(-7), brand(7)];
+        const carry = s.time.addEvent({
+          delay: 30,
+          loop: true,
+          callback: () =>
+            brands.forEach((b, n) =>
+              b.setPosition(st.x + (n ? 7 : -7), st.y - 12).setDepth(st.y + 40),
+            ),
+        });
+        await go(s, st, AT.dellRim, 130);
         await Promise.all([
-          go(s, st, AT.striderAtFire, 90),
           ...r.wraiths.map((g) => tween(s, g, { alpha: 0 }, 1200)),
           ...hobbits().map((p) => tween(s, p, { angle: 0 }, 900)),
           tween(s, r.chill, { alpha: 0.12 }, 1200),
         ]);
         r.wraiths.forEach((g) => g.destroy());
         r.wraiths = null;
+        await go(s, st, AT.striderAtFire, 90);
+        carry.remove();
         brands.forEach((b) => b.destroy());
       });
   },
@@ -354,6 +390,16 @@ const SCENES = {
       beat(s, async () => {
         s.player.setAngle(90).setAlpha(1);
         focus(s, 39, 28);
+        // All that is left of them: a torn black cloak on the turf.
+        r.cloak = s.add.graphics({ x: 38 * TILE, y: 26.6 * TILE }).setDepth(26 * TILE);
+        for (const [x, y, w] of [
+          [0, 0, 12],
+          [-3, 2, 18],
+          [-2, 4, 9],
+          [9, 4, 5],
+          [2, 6, 4],
+        ])
+          r.cloak.fillStyle(0x0c0a10).fillRect(x, y, w, 2);
         const knife = s.add.rectangle(40 * TILE, 28.3 * TILE, 10, 2, 0xb8c4d0).setDepth(29 * TILE);
         await gesture(s, friend(s, 'strider'));
         await tween(s, knife, { alpha: 0, scaleX: 0.1 }, 1100);
@@ -377,7 +423,9 @@ const SCENES = {
           tween(s, r.night, { alpha: 0 }, 1800),
           tween(s, r.chill, { alpha: 0.13 }, 1800),
           tween(s, s.player, { angle: 0 }, 900),
+          r.cloak ? tween(s, r.cloak, { alpha: 0 }, 1800) : 0,
         ]);
+        r.cloak?.destroy();
         r.fx.fire?.forEach((o) => o.setVisible(false));
         await gather(s);
       });
@@ -412,7 +460,28 @@ const SCENES = {
         focus(s, 31, 10);
         await pause(s, 1200);
       });
-    if (i === 1) beat(s, () => gesture(s, friend(s, 'sam')));
+    // Strider breaks his stick across the stooping one.
+    if (i === 1)
+      beat(s, async () => {
+        const st = friend(s, 'strider');
+        await go(s, st, AT.trollSide, 80);
+        if (!st) return;
+        face(st, 'up');
+        const stick = s.add
+          .rectangle(st.x + 5, st.y - 16, 2, 16, 0x9a6a38)
+          .setAngle(-30)
+          .setDepth(st.y + 40);
+        await tween(s, stick, { angle: 60 }, 180);
+        sfx.door();
+        const half = s.add.rectangle(stick.x + 7, stick.y, 2, 7, 0x9a6a38).setDepth(st.y + 40);
+        stick.setScale(1, 0.5);
+        await Promise.all([
+          tween(s, half, { y: half.y + 18, angle: 200, alpha: 0 }, 700),
+          tween(s, stick, { y: stick.y + 14, alpha: 0 }, 700),
+        ]);
+        half.destroy();
+        stick.destroy();
+      });
     if (i === 2) beat(s, () => gesture(s, s.player));
     if (i === 3)
       beat(s, async () => {
@@ -423,7 +492,7 @@ const SCENES = {
         }
         sam.setAngle(0);
       });
-    if (i === 4) beat(s, () => gesture(s, friend(s, 'strider')));
+    if (i === 4) beat(s, () => gather(s));
   },
   road_glorfindel(s, i) {
     const r = s.road;
@@ -519,6 +588,13 @@ const SCENES = {
         s.entryKey = 'east';
         s.cameras.main.stopFollow();
         await pause(s, 500);
+        // Frodo gets down, and the horse steps aside to the place `refresh`
+        // keeps for him, so that he is not set there in a single frame.
+        face(s.player, 'left');
+        s.player.setAlpha(1);
+        r.steed.setFlipX(false).play('steed-idle');
+        await tween(s, r.steed, { x: AT.steedAcross.x * TILE + 8 }, 900);
+        r.steed.setFlipX(true);
       });
   },
 };

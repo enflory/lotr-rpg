@@ -119,9 +119,15 @@ export const T = {
   ELF_LAMP: 101, // tall lamp on a stone foot (solid)
   ELF_ROOF: 102, // pale copper-green slates (solid)
   ELF_TABLE: 103, // long board under a white cloth, with a candle (solid)
+  // Furniture stands on these: bare floor underfoot, but solid. The thing itself
+  // is painted by src/art/interiorDressing.js.
+  PROP: 104,
+  ELF_PROP: 105,
 };
 
 export const COLLISION_TILES = [
+  T.PROP,
+  T.ELF_PROP,
   T.OLD_TREE,
   T.DEAD_TREE,
   T.DARK_WATER,

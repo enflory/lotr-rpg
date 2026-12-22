@@ -8,7 +8,13 @@ Play as Frodo Baggins from the round green door of Bag End to the breaking of th
 
 > Plays on a desktop keyboard or on a phone/tablet: touch devices get an on-screen thumb pad and buttons. Landscape gives the biggest view.
 
+![Dusk over the Shire on the title screen, with the party walking the Road](assets/screenshots/title.png)
+
 ![Frodo, Sam, and Gandalf on the lane below Bag End](assets/screenshots/hobbiton.png)
+
+| ![The Red Book open at its map](assets/screenshots/red-book-map.png) | ![Frodo's fireside talk with Gandalf, the Ring in the flames](assets/screenshots/shadow-of-the-past.png) |
+| :------------------------------------------------------------------: | :------------------------------------------------------------------------------------------------------: |
+|          The Red Book, inked in as far as Frodo has walked           |                              "The Shadow of the Past", by the parlour fire                               |
 
 | ![The Party Field, laid out for a hundred and forty-four guests](assets/screenshots/party-field.png) | ![Gandalf walking away down the Hill](assets/screenshots/gandalf-leaves.png) |
 | :--------------------------------------------------------------------------------------------------: | :--------------------------------------------------------------------------: |
@@ -34,17 +40,17 @@ Play as Frodo Baggins from the round green door of Bag End to the breaking of th
 |  ![Three stone trolls in a glade of the Trollshaws](assets/screenshots/long-road-trolls.png)   | ![Asfaloth and the Nine at the Ford](assets/screenshots/long-road-ford-ride.png) |
 |                               The stone trolls of the Trollshaws                               |                         The ride to the Ford of Bruinen                          |
 
-|   ![The Nine swept away by white horses of foam at the Ford](assets/screenshots/rivendell-flood.png)   | ![Frodo wakes in the house of Elrond, Gandalf at the window](assets/screenshots/rivendell-wake.png) |
-| :----------------------------------------------------------------------------------------------------: | :-------------------------------------------------------------------------------------------------: |
-|                                    The flood at the Ford of Bruinen                                    |                                    Waking in the house of Elrond                                    |
-| ![The high table at the feast: Elrond, Arwen, Glóin and Bilbo](assets/screenshots/rivendell-feast.png) |    ![Bilbo reciting his song by the great hearth](assets/screenshots/rivendell-hall-of-fire.png)    |
-|                                         The feast in the hall                                          |                                          The Hall of Fire                                           |
-|    ![The Council of Elrond on the porch above the gorge](assets/screenshots/rivendell-council.png)     |          ![The Last Homely House and its gardens](assets/screenshots/rivendell-valley.png)          |
-|                                         The Council of Elrond                                          |                                   The house and gardens in autumn                                   |
-|     ![Rivendell in winter, snow falling over the garden](assets/screenshots/rivendell-winter.png)      |        ![The Company of nine at the southern gate](assets/screenshots/rivendell-company.png)        |
-|                                        The turning of the year                                         |                                       The Company at the gate                                       |
-|       ![Rise and speak, on a phone in portrait](assets/screenshots/rivendell-phone-portrait.png)       |   ![The Council prompt on a phone in landscape](assets/screenshots/rivendell-phone-landscape.png)   |
-|                             "Rise and speak" with the thumb pad, portrait                              |                                    The same prompt in landscape                                     |
+|        ![The Nine swept away by white horses of foam at the Ford](assets/screenshots/rivendell-flood.png)         | ![Frodo wakes in the house of Elrond, Gandalf at the window](assets/screenshots/rivendell-wake.png) |
+| :---------------------------------------------------------------------------------------------------------------: | :-------------------------------------------------------------------------------------------------: |
+|                                         The flood at the Ford of Bruinen                                          |                                    Waking in the house of Elrond                                    |
+| ![The high table at the feast, with Gandalf and Glorfindel beside Elrond](assets/screenshots/rivendell-feast.png) |    ![Bilbo reciting his song by the great hearth](assets/screenshots/rivendell-hall-of-fire.png)    |
+|                                               The feast in the hall                                               |                                          The Hall of Fire                                           |
+|          ![The Council of Elrond on the porch above the gorge](assets/screenshots/rivendell-council.png)          |          ![The Last Homely House and its gardens](assets/screenshots/rivendell-valley.png)          |
+|                                               The Council of Elrond                                               |                                   The house and gardens in autumn                                   |
+|           ![Rivendell in winter, snow falling over the garden](assets/screenshots/rivendell-winter.png)           |        ![The Company of nine at the southern gate](assets/screenshots/rivendell-company.png)        |
+|                                              The turning of the year                                              |                                       The Company at the gate                                       |
+|            ![Rise and speak, on a phone in portrait](assets/screenshots/rivendell-phone-portrait.png)             |   ![The Council prompt on a phone in landscape](assets/screenshots/rivendell-phone-landscape.png)   |
+|                                   "Rise and speak" with the thumb pad, portrait                                   |                                    The same prompt in landscape                                     |
 
 ## Running Locally
 
@@ -55,14 +61,16 @@ npm run dev
 
 Open the URL shown in your terminal.
 
-| Key           | Touch          | Action                     |
-| ------------- | -------------- | -------------------------- |
-| Arrow keys    | Thumb pad      | Move                       |
-| SPACE / ENTER | **A** button   | Talk / interact / advance  |
-| I             | **I** button   | Inventory & errand overlay |
-| Q             | **Q** button   | Recall current objective   |
-| M             | **M** button   | Mute audio                 |
-| ENTER / N     | Tap / NEW GAME | Continue / start over      |
+| Key           | Touch             | Action                                          |
+| ------------- | ----------------- | ----------------------------------------------- |
+| Arrow keys    | Thumb pad         | Move                                            |
+| SPACE / ENTER | **A** button      | Talk / interact / advance                       |
+| SHIFT (hold)  | Push past the rim | Hurry                                           |
+| B             | **B** button      | Open the Red Book: map, journal, things carried |
+| I             | **I** button      | Inventory & errand overlay                      |
+| Q             | **Q** button      | Recall the objective and point the way          |
+| M             | **M** button      | Mute audio                                      |
+| ENTER / N     | Tap / NEW GAME    | Continue / start over                           |
 
 The on-screen controls appear only on touch devices (a coarse pointer, or the
 first touch on a hybrid laptop), so the desktop presentation is unchanged. In
@@ -86,6 +94,8 @@ Chapter 6 opens with Frodo's stand at the Ford: he turns on the far bank, the Ni
 The new chapters use original paraphrased dialogue and procedural art/music. [Adaptation notes](docs/lore/old-forest-adaptation.md) distinguish book chronology from gameplay compression. Five animated ponies follow the hobbits from Crickhollow through the forest, wait outside Tom’s house, and follow again until the company becomes separated at the gate stones on the downs. The four hobbits use the existing walking controls. Forest paths are deliberately winding and fixed, with optional places to inspect. Gold glints mark interactions; nearby prompts name the action.
 
 Continue checkpoints preserve completed conversations, encounters, and both nights at the house, including older v1 saves. The `I` overlay pauses walking, and `Q` recalls the current objective.
+
+**The Red Book** (`B`) fills as Frodo looks and listens: a map drawn only as far as he has walked, 64 pages across the six chapters, and what he carries. Gold marks show where the story goes on; small pale marks show something not yet heard or looked at. Each speaker has a portrait, each chapter opens with its title and date, and every place has its own background sound.
 
 On top of the main story sits an exploration layer: book-anchored side-errands (Lobelia's spoons, the Gaffer's half-pint, Gandalf's fireworks crates, Maggot's dogs) and two collectible tallies — mathoms and mushrooms — tracked in the `I`-key inventory overlay, with a soft nod from Merry for completionists who cross to Buckland with everything done.
 

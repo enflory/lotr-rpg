@@ -2,7 +2,11 @@ import { describe, it, expect } from 'vitest';
 import { ZONES } from '../src/data/zones/index.js';
 import { resolveDialogue } from '../src/data/dialogues.js';
 const active = (f) =>
-  ZONES.tomhouse.interactions.filter((p) => !p.when || p.when(f)).map((p) => p.dialogue);
+  ZONES.tomhouse.interactions
+    .filter((p) => !p.when || p.when(f))
+    .map((p) => p.dialogue)
+    // The lilies are there to be looked at, and are no part of the stay's order.
+    .filter((key) => key !== 'house_lilies');
 describe('Tom’s house guides one continuous stay', () => {
   it('offers exactly one cue through both nights and then removes every completed cue', () => {
     const f = {};

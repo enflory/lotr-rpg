@@ -6,6 +6,8 @@
 // on the left-hand side going in, looking out over the garden.
 
 import { T } from '../tileTypes.js';
+import { gandalfEventUpdate } from '../../events/gandalfEvent.js';
+import { shadowUpdate, shadowDialogue } from '../../events/shadowEvent.js';
 
 const WIDTH = 30,
   HEIGHT = 20;
@@ -97,8 +99,11 @@ export const bagend = {
   map: buildMap(),
   spawns: {
     default: { x: 14, y: 17, dir: 'up' }, // just inside the round door
+    hearth: { x: 14, y: 8, dir: 'right' }, // in the parlour, for the talk by the fire
   },
-  npcs: [],
+  npcs: [
+    { key: 'gandalf', x: 17, y: 8, dir: 'left', when: (f) => f.gandalfInside && !f.gandalfGone },
+  ],
   doors: [],
   signs: [
     { x: 7, y: 9, dialogue: 'examine_desk' },
@@ -110,12 +115,23 @@ export const bagend = {
     { x: 9, y: 15, dialogue: 'examine_sticks' },
   ],
   interactions: [
-    { x: 16, y: 7, label: 'The envelope', dialogue: 'examine_ringspot' },
+    {
+      x: 16,
+      y: 7,
+      label: 'The envelope',
+      dialogue: 'examine_ringspot',
+      when: (f) => !f.gandalfInside || f.gandalfGone, // not while he is standing by it
+    },
     { x: 19, y: 14, label: 'The hall', dialogue: 'examine_hall' },
   ],
-  pickups: [{ id: 'bagend_mathom_1', x: 22, y: 11, item: 'mathom' }],
+  pickups: [{ id: 'bagend_mathom_1', x: 22, y: 11, item: 'mathom', onCollect: 'gift_wine' }],
   exits: [
     { x: 14, y: 19, zone: 'shire', entry: 'fromBagEnd' },
     { x: 15, y: 19, zone: 'shire', entry: 'fromBagEnd' },
   ],
+  onUpdate: (scene) => {
+    shadowUpdate(scene);
+    gandalfEventUpdate(scene);
+  },
+  onDialogueLine: shadowDialogue,
 };

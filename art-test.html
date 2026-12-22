@@ -27,6 +27,7 @@
     <script type="module">
       import { makeTilesetDataURL } from '/src/art/tiles.js';
       import { CHAR_NAMES, makeCharSheet } from '/src/art/characters.js';
+      import { FACE_H, FACE_KEYS, FACE_W, paintFaces } from '/src/art/portraits.js';
 
       const add = (title, url, scale) => {
         const h = document.createElement('h3');
@@ -40,6 +41,11 @@
       };
 
       add('tileset', makeTilesetDataURL(), 4);
+      const faces = document.createElement('canvas');
+      faces.width = FACE_W * FACE_KEYS.length;
+      faces.height = FACE_H;
+      paintFaces(faces.getContext('2d'));
+      add('portraits: ' + FACE_KEYS.join(' '), faces.toDataURL(), 2);
       for (const name of CHAR_NAMES) add(name, makeCharSheet(name), 5);
       document.title = 'Art Test — OK';
     </script>

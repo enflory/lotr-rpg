@@ -1,3 +1,5 @@
+import { foamRank, riverInFlood } from '../art/flood.js';
+import { bakeWild } from '../art/wildScenery.js';
 import { gameState, setObjective } from '../state/GameState.js';
 import {
   rvObjective,
@@ -7,10 +9,11 @@ import {
   winterNow,
 } from '../state/rivendellProgress.js';
 import { PAGE } from '../data/rivendellDialogues.js';
-import { AT, WALKERS, FAREWELL } from './rivendellStaging.js';
-import { drawRivendellScenery, turnToWinter } from '../art/rivendellScenery.js';
-import { pause, face, gesture, focus, enter, leave } from './breeStoryMotion.js';
+import { AT, WALKERS, FAREWELL, COUNCIL_SEATS } from './rivendellStaging.js';
+import { drawRivendellScenery, drawCouncilSeats, turnToWinter } from '../art/rivendellScenery.js';
+import { pause, face, gesture, focus, enter, leave, packBill } from './breeStoryMotion.js';
 import { walk, tween } from './storyMotion.js';
+import { makePony } from './ponyEvent.js';
 import { runBeat, restoreParty, placeActor } from './storyFlow.js';
 import { sfx, playMusic } from '../audio/sound.js';
 
@@ -101,6 +104,9 @@ function refresh(s) {
     r.shards?.setVisible(!!f.councilTales && !f.ringBearerChosen);
     if (winterNow(f)) turnToWinter(s, r.fx);
     if (r.walk) for (const p of Object.values(r.walk)) p.setVisible(!!f.chapter6Complete);
+    r.bill?.setVisible(!!f.chapter6Complete);
+    r.corner?.setVisible(councilNow(f));
+    r.seats?.forEach((o) => o.setVisible(councilNow(f)));
   }
 }
 
@@ -130,9 +136,23 @@ export function rvCreate(s) {
     r.walk = {};
     for (const w of WALKERS.filter((w) => w.kind === 'actor'))
       r.walk[w.key] = stand(s, w.key, w.x, w.y, w.dir).setVisible(!!f.chapter6Complete);
-    r.shards = s.add.graphics({ x: 48 * TILE + 8, y: 20 * TILE + 8 }).setDepth(20 * TILE + 8);
-    r.shards.fillStyle(0xaeb4bc).fillRect(-6, -1, 5, 2).fillRect(-1, 1, 6, 2).fillRect(2, -2, 4, 2);
-    r.shards.fillStyle(0xe8ecf0).fillRect(-6, -1, 5, 1).fillRect(-1, 1, 6, 1);
+    // Bill the pony goes with them, by his own wish and Sam's.
+    r.bill = makePony(s, AT.billAtGate.x * TILE + 8, AT.billAtGate.y * TILE + 8, 0x806046);
+    packBill(r.bill);
+    r.corner = stand(s, 'sam', AT.samCorner.x, AT.samCorner.y, 'right').setScale(1, 0.86);
+    r.seats = drawCouncilSeats(s, COUNCIL_SEATS);
+    // Narsil: the hilt with a foot of blade, and the rest of it beside.
+    r.shards = s.add.graphics({ x: 48 * TILE + 8, y: 20 * TILE + 6 }).setDepth(20 * TILE - 3);
+    const steel = (x, y, w, h, c) => r.shards.fillStyle(c).fillRect(x, y, w, h);
+    steel(-14, 0, 5, 2, 0x4a3420);
+    steel(-15, 0, 2, 2, 0xd9b04a);
+    steel(-9, -2, 2, 6, 0xd9b04a);
+    steel(-7, 0, 8, 2, 0xeef4fa);
+    steel(-7, 1, 8, 1, 0x8e9aac);
+    steel(1, 0, 1, 1, 0xeef4fa);
+    steel(4, -1, 10, 2, 0xeef4fa);
+    steel(4, 0, 10, 1, 0x8e9aac);
+    steel(14, -1, 1, 1, 0xeef4fa);
     r.shards.setVisible(false);
     if (f.chapter6Complete) playMusic('parting');
     else if (f.councilOpened && !f.weeksPassed) playMusic('council');
@@ -169,19 +189,6 @@ export function rvUpdate(s) {
 /** A rider at the Ford, by index into the nine standing on the western bank. */
 const rider = (s, n) => s.road?.riders?.[n];
 
-/** A horse of foam with a pale rider, drawn once and sent down the channel. */
-function waveHorse(s, x, y) {
-  const g = s.add.graphics({ x, y }).setDepth(700);
-  g.fillStyle(0xeaf6ff, 0.95)
-    .fillEllipse(0, 0, 18, 9)
-    .fillEllipse(8, -5, 7, 5)
-    .fillRect(-8, 3, 3, 6)
-    .fillRect(3, 3, 3, 6);
-  g.fillStyle(0xffffff).fillRect(-3, -11, 5, 8);
-  g.fillStyle(0xcfe4f8).fillRect(-2, -14, 3, 3);
-  return g;
-}
-
 const act = (s, id, key) => PAGE[key][id];
 
 const SCENES = {
@@ -190,9 +197,27 @@ const SCENES = {
     const at = (id) => act(s, id, 'rv_flood');
     if (i === at('turn'))
       beat(s, async () => {
+        // He is still in the saddle: it is Asfaloth who will not run from them.
+        const horse = s.road?.steed;
+        if (horse) {
+          // He comes back to Frodo's side before Frodo is in the saddle again.
+          horse.setFlipX(horse.x > s.player.x);
+          await tween(s, horse, { x: s.player.x, y: s.player.y + 12 }, 700);
+          horse.anims.stop();
+          horse
+            .setFlipX(true)
+            .setFrame(0)
+            .setVisible(true)
+            .setDepth(s.player.y + 14);
+          s.player.setAlpha(0);
+        }
         face(s.player, 'left');
         focus(s, 29, 11);
-        await pause(s, 1100);
+        await pause(s, 900);
+        if (horse) {
+          await tween(s, horse, { x: horse.x + 2 }, 90);
+          await tween(s, horse, { x: horse.x - 2 }, 90);
+        }
       });
     if (i === at('enter'))
       beat(s, async () => {
@@ -207,14 +232,21 @@ const SCENES = {
       beat(
         s,
         async () => {
-          const blade = s.add
-            .rectangle(s.player.x - 8, s.player.y - 8, 9, 1, 0xdfeefa)
-            .setDepth(900);
-          const x0 = s.player.x;
-          await tween(s, s.player, { x: x0 - 2 }, 160);
+          const y = s.player.y - 14;
+          const blade = s.add.rectangle(s.player.x - 9, y, 11, 2, 0xdfeefa).setDepth(900);
           sfx.confirm();
-          await tween(s, s.player, { x: x0 }, 160);
-          await tween(s, blade, { alpha: 0.2 }, 320);
+          await tween(s, blade, { y: y - 5, angle: 24 }, 380);
+          await pause(s, 380);
+          // It snaps in his hand, and the halves drop into the shingle.
+          sfx.sting();
+          const half = s.add.rectangle(blade.x - 5, blade.y - 2, 5, 2, 0xdfeefa).setDepth(900);
+          blade.setScale(0.5, 1);
+          await Promise.all([
+            tween(s, half, { x: half.x - 8, y: y + 24, angle: 220 }, 620),
+            tween(s, blade, { y: y + 26, angle: -120 }, 700),
+          ]);
+          await tween(s, [half, blade], { alpha: 0 }, 400);
+          half.destroy();
           blade.destroy();
         },
         'Draw your sword',
@@ -226,7 +258,7 @@ const SCENES = {
             rider(s, n) ? tween(s, rider(s, n), { x: (31.2 + k * 0.4) * TILE }, 1200) : 0,
           ),
           ...[0, 1, 3, 4, 6, 7].map((n) =>
-            rider(s, n) ? tween(s, rider(s, n), { x: 27.4 * TILE }, 1300) : 0,
+            rider(s, n) ? tween(s, rider(s, n), { x: (26 + (n % 3) * 0.7) * TILE }, 1300) : 0,
           ),
         ]);
       });
@@ -234,23 +266,27 @@ const SCENES = {
       beat(s, async () => {
         sfx.sting();
         s.cameras.main.shake(900, 0.004);
-        r.rise = s.add
-          .rectangle(30.5 * TILE, 11.5 * TILE, 6 * TILE, 22 * TILE, 0xcfe8f6, 0)
-          .setDepth(5);
-        await tween(s, r.rise, { alpha: 0.5 }, 1300);
+        r.rise = riverInFlood(s).setAlpha(0);
+        await tween(s, r.rise, { alpha: 1 }, 1300);
       });
     if (i === at('horses'))
       beat(s, async () => {
-        const horses = [0, 1, 2, 3, 4, 5].map((n) =>
-          waveHorse(s, (28.8 + (n % 3) * 1.9) * TILE, (n < 3 ? 0 : -3) * TILE),
-        );
-        const swept = (p, k) =>
-          p ? tween(s, p, { y: p.y + 140 + k * 8, alpha: 0, angle: 80 }, 1700) : 0;
-        await Promise.all([
-          ...horses.map((g, n) => tween(s, g, { y: 24 * TILE }, 2100 + (n % 3) * 160)),
-          ...(s.road?.riders ?? []).map(swept),
-        ]);
-        horses.forEach((g) => g.destroy());
+        // Wave after wave down the valley, over everything in the way.
+        const wave = async (n) => {
+          const run = { y: (2 - n * 3.6) * TILE };
+          const rank = foamRank(s, run.y);
+          const end = { y: s.zone.map.length * TILE, onUpdate: () => rank.ride(run.y) };
+          await tween(s, run, end, 2300 + n * 450);
+          rank.destroy();
+        };
+        // The Riders still on the bank are carried in by their own mad horses.
+        const swept = async (p, k) => {
+          if (!p) return;
+          await pause(s, 150 + (k % 3) * 60);
+          if (p.x < 28 * TILE) await tween(s, p, { x: (28.8 + (k % 4) * 1.2) * TILE }, 420);
+          await tween(s, p, { y: p.y + 140 + k * 8, alpha: 0, angle: 80 }, 1500);
+        };
+        await Promise.all([...[0, 1, 2, 3].map(wave), ...(s.road?.riders ?? []).map(swept)]);
       });
     if (i === at('dark'))
       beat(s, async () => {
@@ -261,8 +297,12 @@ const SCENES = {
           .setAlpha(0)
           .setScrollFactor(0)
           .setDepth(860);
+        // Frodo falls; the horse stands over him.
+        const horse = s.road?.steed;
+        if (horse?.visible) horse.play('steed-idle');
+        s.player.setAlpha(1).setDepth(s.player.y + 20);
         await Promise.all([
-          tween(s, s.player, { angle: 90 }, 700),
+          tween(s, s.player, { angle: 90, y: s.player.y + 6 }, 700),
           tween(s, r.black, { alpha: 1 }, 1500),
         ]);
       });
@@ -302,16 +342,15 @@ const SCENES = {
     if (i === at('welcome')) beat(s, () => gesture(s, npcOf(s, 'elrond')));
     if (i === at('arwen'))
       beat(s, async () => {
-        focus(s, 17, 5);
+        focus(s, 15, 5);
         await pause(s, 900);
       });
     if (i === at('gloin')) beat(s, () => gesture(s, npcOf(s, 'gloin')));
     if (i === at('strider'))
       beat(s, async () => {
-        focus(s, 19, 5);
+        focus(s, 9, 9);
         await pause(s, 900);
       });
-    if (i === at('bilbo')) beat(s, () => gesture(s, npcOf(s, 'bilboelder')));
     if (i === at('end')) beat(s, () => gesture(s, npcOf(s, 'gandalfrv')));
   },
   rv_song(s, i) {
@@ -325,6 +364,35 @@ const SCENES = {
         await pause(s, 1200);
       });
     }
+    if (i === at('elrond'))
+      beat(s, async () => {
+        // The little figure by the pillar is asleep, with his chin on his chest.
+        const bilbo = npcOf(s, 'bilboelder');
+        bilbo.setAngle(12).setTint(0x8a7a70);
+        s.rv.elrond = temp(s, 'rv_song', 'elrond', AT.elrondComes.x, AT.elrondComes.y, 'left');
+        await walk(s, s.rv.elrond, AT.elrondWakes.x, AT.elrondWakes.y, 55);
+        face(s.rv.elrond, 'left');
+        await gesture(s, s.rv.elrond);
+      });
+    if (i === at('reunion'))
+      beat(s, async () => {
+        const bilbo = npcOf(s, 'bilboelder');
+        bilbo.clearTint();
+        await tween(s, bilbo, { angle: 0 }, 500);
+        sfx.jingle();
+        await gesture(s, bilbo);
+        const e = s.rv.elrond;
+        if (e) {
+          await walk(s, e, AT.elrondComes.x, AT.elrondComes.y, 60);
+          await tween(s, e, { alpha: 0 }, 400);
+        }
+      });
+    if (i === at('strider'))
+      beat(s, async () => {
+        const st = temp(s, 'rv_song', 'dunadan', AT.hallDoor.x, AT.hallDoor.y, 'up');
+        await enter(s, st, AT.striderComes.x, AT.striderComes.y, AT.hallDoor.x, AT.hallDoor.y);
+        face(st, 'up');
+      });
     if (i === at('recite'))
       beat(s, async () => {
         const bilbo = npcOf(s, 'bilboelder');
@@ -344,7 +412,11 @@ const SCENES = {
     if (i === at('shadow'))
       beat(s, async () => {
         const bilbo = npcOf(s, 'bilboelder');
-        r.shade = s.add.rectangle(480, 360, 320, 240, 0x101018, 0).setScrollFactor(0).setDepth(851);
+        r.shade = s.add
+          .rectangle(480, 360, 320, 240, 0x101018)
+          .setAlpha(0)
+          .setScrollFactor(0)
+          .setDepth(851);
         sfx.sting();
         bilbo.setTint(0x6a5a50);
         await tween(s, r.shade, { alpha: 0.4 }, 500);
@@ -355,11 +427,10 @@ const SCENES = {
       });
     if (i === at('sleep'))
       beat(s, async () => {
-        const bilbo = npcOf(s, 'bilboelder');
-        await tween(s, bilbo, { angle: 14 }, 900);
-        const g = temp(s, 'rv_song', 'gandalfrv', 15, 20, 'up');
-        await enter(s, g, 9, 15, 15, 20);
-        face(g, 'left');
+        const sam = temp(s, 'rv_song', 'sam', AT.hallDoor.x, AT.hallDoor.y, 'up');
+        await enter(s, sam, AT.samCalls.x, AT.samCalls.y, AT.hallDoor.x, AT.hallDoor.y);
+        face(sam, 'left');
+        await gesture(s, sam);
       });
   },
   rv_council1(s, i) {
@@ -389,16 +460,28 @@ const SCENES = {
         sfx.jingle();
         await gesture(s, npcOf(s, 'dunadan'));
       });
-    if (i === at('bilbo')) beat(s, () => gesture(s, npcOf(s, 'bilboelder')));
+    if (i === at('verse') || i === at('bilbo')) beat(s, () => gesture(s, npcOf(s, 'bilboelder')));
     if (i === at('ring'))
       beat(s, async () => {
-        // Transient: the Ring lies on the stone for this page alone.
-        r.ring = s.add
-          .circle(48 * TILE + 8, 20 * TILE + 4, 3, 0xf0c850, 1)
-          .setDepth(20 * TILE + 12);
+        // Transient: Frodo holds it up on its chain for these pages alone.
+        const { x, y } = s.player;
+        r.ring = s.add.container(x + 7, y + 2).setDepth(y + 40);
+        const chain = s.add.graphics();
+        for (let n = 0; n < 5; n++) chain.fillStyle(0xb8bcc4).fillRect(0, -9 + n * 2, 1, 1);
+        r.ring.add([
+          chain,
+          s.add.circle(0, 2, 7, 0xf0c850, 0.22),
+          s.add.circle(0, 2, 2.5).setStrokeStyle(1.4, 0xf6d468),
+        ]);
         sfx.sting();
-        await tween(s, r.ring, { scale: 1.5 }, 700);
-        await pause(s, 600);
+        await tween(s, r.ring, { y: y - 9 }, 1100);
+        await pause(s, 400);
+      });
+    if (i === at('bane'))
+      beat(s, async () => {
+        await gesture(s, npcOf(s, 'boromir'));
+        for (let n = 0; n < 4; n++)
+          await tween(s, r.ring, { x: r.ring.x + (n % 2 ? -1.5 : 1.5) }, 70);
       });
     if (i === at('saruman'))
       beat(s, async () => {
@@ -415,9 +498,15 @@ const SCENES = {
     const r = s.rv;
     const at = (id) => act(s, id, 'rv_council3');
     if (i === at('debate')) beat(s, () => pause(s, 400));
+    if (i === at('offer')) beat(s, () => gesture(s, npcOf(s, 'bilboelder')));
     if (i === at('silence'))
       beat(s, async () => {
-        r.hush = s.add.rectangle(480, 360, 320, 240, 0x101820, 0).setScrollFactor(0).setDepth(851);
+        sfx.bell();
+        r.hush = s.add
+          .rectangle(480, 360, 320, 240, 0x101820)
+          .setAlpha(0)
+          .setScrollFactor(0)
+          .setDepth(851);
         await tween(s, r.hush, { alpha: 0.3 }, 1500);
       });
     if (i === at('speak'))
@@ -437,9 +526,11 @@ const SCENES = {
       );
     if (i === at('sam'))
       beat(s, async () => {
-        r.sam = temp(s, 'rv_council3', 'sam', 47, 27, 'up');
-        r.sam.setAlpha(1);
-        await walk(s, r.sam, 47, 22, 85);
+        r.corner?.setVisible(false);
+        r.sam = temp(s, 'rv_council3', 'sam', AT.samCorner.x, AT.samCorner.y, 'up');
+        await tween(s, r.sam, { y: r.sam.y - 6 }, 120);
+        await tween(s, r.sam, { y: r.sam.y + 6 }, 120);
+        await walk(s, r.sam, AT.samSpeaks.x, AT.samSpeaks.y, 95);
         await gesture(s, r.sam);
       });
     if (i === at('end')) beat(s, () => gesture(s, npcOf(s, 'elrond')));
@@ -451,6 +542,7 @@ const SCENES = {
       beat(s, async () => {
         playMusic('rivendell');
         await tween(s, r.sky, { alpha: 0.3 }, 1600);
+        bakeWild(s, true); // the snow, ready for the end of this scene
       });
     if (i === at('scouts'))
       beat(s, async () => {
@@ -524,6 +616,7 @@ const SCENES = {
     if (i === at('gather'))
       beat(s, async () => {
         playMusic('parting');
+        r.bill?.setVisible(true);
         const from = AT.walkersFrom;
         const walkers = [...WALKERS, ...FAREWELL];
         await Promise.all(
@@ -560,6 +653,11 @@ const SCENES = {
           r.temp.find((t) => t.texture.key === 'dunadan'),
         ),
       );
+    if (i === at('horn'))
+      beat(s, async () => {
+        sfx.horn();
+        await gesture(s, npcOf(s, 'boromir') ?? r.temp.find((t) => t.texture.key === 'boromir'));
+      });
     if (i === at('depart'))
       beat(s, async () => {
         focus(s, 30, 41);

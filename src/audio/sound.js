@@ -34,7 +34,7 @@ export function toggleMute() {
 
 const freq = (m) => 440 * Math.pow(2, (m - 69) / 12);
 
-function tone(midi, t, dur, type, vol, dest) {
+export function tone(midi, t, dur, type, vol, dest) {
   const osc = ctx.createOscillator();
   const g = ctx.createGain();
   osc.type = type;
@@ -340,4 +340,69 @@ sfx.crack = () => {
   tone(35, t + 0.12, 0.5, 'sawtooth', 0.18, master);
   [[0.3, 81], [0.42, 86], [0.55, 90]].forEach(([dt, m]) =>
     tone(m, t + dt, 0.5, 'triangle', 0.24, master));
+};
+
+// A breath of filtered noise: snuffling, wind, water, leaves, a foot on turf.
+let noiseBuffer = null;
+function hiss() {
+  if (!noiseBuffer) {
+    noiseBuffer = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate);
+    const d = noiseBuffer.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  }
+  return noiseBuffer;
+}
+/** Where ambience.js plugs in: null until a key press has unlocked audio. */
+export const output = () => (ctx ? { ctx, master, hiss } : null);
+export function noise(t, dur, freqHz, q, vol, dest = master, type = 'bandpass') {
+  const src = ctx.createBufferSource();
+  src.buffer = hiss();
+  src.loop = true;
+  const f = ctx.createBiquadFilter();
+  f.type = type;
+  f.frequency.value = freqHz;
+  f.Q.value = q;
+  const g = ctx.createGain();
+  g.gain.setValueAtTime(0, t);
+  g.gain.linearRampToValueAtTime(vol, t + dur * 0.3);
+  g.gain.linearRampToValueAtTime(0.0001, t + dur);
+  src.connect(f);
+  f.connect(g);
+  g.connect(dest);
+  src.start(t, Math.random());
+  src.stop(t + dur + 0.02);
+}
+
+// A leaf of the Red Book going over.
+sfx.page = () => {
+  if (!ctx) return;
+  const t = ctx.currentTime;
+  noise(t, 0.16, 2600, 0.8, 0.12);
+  noise(t + 0.1, 0.12, 4200, 1.2, 0.09);
+};
+// Something nosing along the ground for a scent.
+sfx.sniff = () => {
+  if (!ctx) return;
+  const t = ctx.currentTime;
+  [[0, 0.22], [0.3, 0.16], [0.52, 0.34]].forEach(([dt, len]) =>
+    noise(t + dt, len, 1500, 3, 0.5));
+  tone(31, t, 1.1, 'sine', 0.2, master);
+};
+// The noon-bell of Rivendell.
+sfx.bell = () => {
+  if (!ctx) return;
+  const t = ctx.currentTime;
+  for (let n = 0; n < 3; n++)
+    [[72, 0.2], [79, 0.09], [84.2, 0.06], [91, 0.03]].forEach(([m, v]) =>
+      tone(m, t + n * 0.9, 1.7, 'sine', v, master));
+};
+// Boromir's war-horn, and its echo off the rocks.
+sfx.horn = () => {
+  if (!ctx) return;
+  const t = ctx.currentTime;
+  [[0, 1], [1.5, 0.35], [2.6, 0.14]].forEach(([dt, k]) => {
+    tone(50, t + dt, 0.4, 'sawtooth', 0.22 * k, master);
+    tone(57, t + dt + 0.38, 1.0, 'sawtooth', 0.24 * k, master);
+    tone(45, t + dt + 0.38, 1.0, 'triangle', 0.2 * k, master);
+  });
 };

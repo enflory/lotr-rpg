@@ -10,8 +10,8 @@ it('the real Gandalf conversation advances the envelope and Hobbiton farewells',
   const flags = { prologueDone: true };
   const keys = ['examine_ringspot', 'folco', 'fatty', 'rumble', 'cotton'];
   const before = keys.map((key) => resolveDialogue(key, flags).lines);
-  const gandalf = resolveDialogue('gandalf', flags);
-  for (const flag of [].concat(gandalf.set)) flags[flag] = true;
+  for (const talk of ['gandalf', 'shadow_past'])
+    for (const flag of [].concat(resolveDialogue(talk, flags).set)) flags[flag] = true;
   keys.forEach((key, i) => expect(resolveDialogue(key, flags).lines, key).not.toEqual(before[i]));
   expect(resolveDialogue('examine_ringspot', flags).lines.join(' ')).toMatch(/open and\s+empty/);
 });
@@ -32,7 +32,7 @@ it.each([false, true])(
       collected: {},
     });
     const farewell = resolveDialogue('gandalf', gameState.flags);
-    expect(farewell.lines.join(' ')).toMatch(/Bree/);
+    expect(farewell.lines.join(' ')).toMatch(/Rivendell/);
     expect(farewell.lines.join(' ')).not.toMatch(/it is\s+the One Ring/);
     expect([].concat(farewell.set)).toContain('gandalfLeft');
     for (const flag of [].concat(farewell.set)) gameState.flags[flag] = true;

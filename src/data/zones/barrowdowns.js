@@ -283,6 +283,9 @@ const road = field(48, 26, T.DOWN_GRASS, T.HEDGE);
 for (let y = 1; y < 10; y++)
   for (let x = 1; x < 47; x++)
     if (y < 5 || smoothNoise(x + 11, y + 5, 8) > 0.26 + (y - 4) * 0.09) road[y][x] = T.DOWN_SLOPE;
+// The old dike along the northern side: a long green wall, unbroken, that was
+// once the edge of a kingdom.
+for (let x = 17; x < 38; x++) road[8][x] = T.DOWN_SLOPE;
 const EAST = [[0, 17], [7, 17], [13, 15], [21, 13], [31, 12], [47, 12]];
 wind(road, EAST, 1, T.DOWN_GRASS);
 wind(road, EAST, 1, T.PATH);
@@ -305,6 +308,7 @@ export const eastroad = {
   interactions: [
     point(14, 12, 'road_farewell', 'Farewell to Tom'),
     point(43, 12, 'road_east', 'The road toward Bree'),
+    point(28, 9, 'road_dike', 'The old dike'),
   ],
   exits: [edge(0, 17, 'barrowhill', 'east'), edge(47, 12, 'breegate', 'west', 'chapter3Complete', 'Say farewell to Tom before travelling east.')],
   onCreate: journeyCreate,

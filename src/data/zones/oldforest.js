@@ -1,7 +1,8 @@
 import { T } from '../tileTypes.js';
-import { grove, clearing, trail, point, edge } from './journeyMap.js';
+import { grove, clearing, trail, fray, point, edge } from './journeyMap.js';
 import { journeyCreate, journeyUpdate, journeyDialogue } from '../../events/journeyEvent.js';
 
+const WOOD = [T.OLD_TREE, T.DEAD_TREE];
 const gateMap = grove(64,44);
 clearing(gateMap,16,14,9,7);
 clearing(gateMap,43,30,8,6);
@@ -10,6 +11,7 @@ clearing(gateMap,43,9,6,4);
 trail(gateMap,[[0,22],[9,22],[9,14],[28,14],[28,30],[43,30],[43,21],[63,21]]);
 trail(gateMap,[[9,22],[11,22],[11,34]]);
 trail(gateMap,[[28,14],[35,14],[35,9],[43,9]]);
+fray(gateMap, T.FOREST_FLOOR, WOOD, 0.52, 3);
 for (const [x,y] of [[13,12],[19,15],[17,10],[12,17]]) gateMap[y][x]=T.ROOTS;
 
 /** @type {import('../types.js').Zone} */
@@ -32,6 +34,10 @@ trail(heartMap,[[0,23],[8,23],[8,18],[29,18],[29,27],[37,27],[37,37],[55,37],[55
 trail(heartMap,[[29,18],[33,18],[33,7],[38,7]]);
 trail(heartMap,[[38,7],[45,7],[45,15],[51,15],[51,21],[60,21]]);
 trail(heartMap,[[37,37],[31,37],[31,41],[18,41]]);
+fray(heartMap, T.FOREST_FLOOR, WOOD, 0.52, 17);
+// The trail runs over the knoll, not through it: grass wherever it is open.
+for (let y=11;y<=25;y++) for (let x=9;x<=27;x++)
+  if (((x-18)/9)**2+((y-18)/7)**2<=1 && !WOOD.includes(heartMap[y][x])) heartMap[y][x]=T.DOWN_GRASS;
 for (let x=42;x<52;x++) heartMap[39][x]=T.ROOTS;
 /** @type {import('../types.js').Zone} */
 export const forestheart = {
@@ -69,6 +75,8 @@ export const withywindle = {
     point(46,21,'willow_tom','Tom Bombadil',f=>f.tomArrived && !f.willowFreed),
     point(24,15,'river_lilies','Water-lilies'),point(66,23,'river_reeds','The river path'),
   ],
+  // The shade of the Willow, where sleep comes before anything can be said.
+  waymarks:[{x:47,y:22,when:f=>!f.willowTrapped && !f.willowFreed}],
   exits:[{...edge(0,14,'forestheart','east'), blockedWhen:f=>f.willowTrapped&&!f.willowFreed, denied:'Your friends are trapped. Seek help along this riverbank.'},edge(79,16,'tomclearing','west','willowFreed','Stay with your companions by the willow.')],
   onCreate:journeyCreate,onUpdate:journeyUpdate,onDialogueLine:journeyDialogue,
 };

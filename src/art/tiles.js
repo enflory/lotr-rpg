@@ -1054,6 +1054,7 @@ export const TILE_FNS = [
   drawPegs, drawChest, drawMapWall, drawPanel, drawSettle,
   drawRuin, drawRubble, drawLeaves, drawAutumnTree, drawFord, drawFirePit,
   drawElfPillar, drawElfFloor, drawFalls, drawBalustrade, drawElfWall, drawGreatHearth, drawFir, drawSteps, drawElfLamp, drawElfRoof, drawElfTable,
+  drawFloor, drawElfFloor,
 ];
 
 export function makeTilesetDataURL() {

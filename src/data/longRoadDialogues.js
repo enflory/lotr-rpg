@@ -20,14 +20,14 @@ const scenes = {
       'Evening finds them on a low dry bank\namong the reeds. Strider will not\nhear of a fire in such country.',
       'The midges find them anyway. All night\nthe neekerbreekers shrill in the dark,\nand nobody sleeps.',
       'PIPPIN: Midgewater, indeed! More midges\nthan water! SAM: And what do they eat\nwhen no hobbit is near?',
-      'STRIDER: Patience. The marsh ends\nin a day or two. Then the hills, and\nwe shall see what lies ahead.',
-      'Dawn comes at last. They rise stiff\nand itching, and pick their way\nthrough the reeds toward the hills.',
+      'Far off in the East, lights flash and\nleap along the sky. FRODO: Is it\nthunder? STRIDER: No. I cannot tell.',
+      'Dawn comes at last. They rise stiff and\nitching. Beyond the reeds a line of\nhills stands up in the East.',
     ],
   ],
   road_hill: [
     'The hill in the wilderness',
     [
-      'The marshes end. A long brown hill\nstands alone above the land, crowned\nwith a ring of broken stone.',
+      'The marshes end. Hills rise ahead, and\nat the end of the line, a little apart,\none tall cone with a flattened top.',
       'STRIDER: That is Amon Sul, which\nmen call Weathertop. A great watch-\ntower of the North stood on its crown.',
       'STRIDER: It is a dangerous place, for\nthe Enemy’s servants may watch from\nit too. But it gives a far view.',
       'STRIDER: We climb it. A wide view will\nshow us who follows, and more than\nthat we cannot learn sitting here.',
@@ -38,49 +38,49 @@ const scenes = {
     [
       'The hobbits climb the long slope.\nThe crown is a ring of fallen wall\naround a flat, wind-swept floor.',
       'Strider kneels by a flat stone.\nScratched upon it are a letter G\nand three small strokes beside it.',
-      'STRIDER: It may be Gandalf’s, and three\ndays old. The cut is hasty. Or it may\nmean nothing at all.',
-      'The Road winds far below, empty\nunder the clouds. No rider is in\nsight. Yet the hill feels watched.',
+      'STRIDER: G for Gandalf, and three for\nthe third of October. And there has been\nfire here, fiercer than any campfire.',
+      'FRODO: Black specks on the Road! Two\ngoing west, and three to meet them.\nSTRIDER: Down! Keep below the wall.',
       'STRIDER: We will not camp on the\ntop. There is a sheltered dell\nbelow. Come down, before dusk.',
     ],
   ],
   road_fire: [
     'A fire in the dell',
     [
-      'Evening darkens. In the dell Sam\nlays a few sticks. Strider allows\na small fire at last, for comfort.',
-      'The flames catch. Sam asks for a\ntale of the Elves, something to\nchase the gloom from the night.',
+      'Rangers have left firewood in the dell,\nstacked under a rock. STRIDER: Make a\nfire. The Riders do not love it.',
+      'They wrap themselves against the cold.\nSam murmurs a verse about Gil-galad,\nand then begs for a tale of the Elves.',
       'STRIDER: Then I will tell of Beren, a\nmortal man, and Tinuviel, daughter of\nan elven king, fairest of all.',
       'He tells of their long road, the\njewel won from a dark throne and\na love that cost her deathlessness.',
-      'The fire sinks. Strider stops his tale,\nlistens, stern-faced, then rises and\ngoes up the slope alone.',
+      'The moon climbs over the hill. Something\nstirs on the lip of the dell. STRIDER:\nClose in to the fire, all of you!',
     ],
   ],
   road_attack: [
     'The Riders on Weathertop',
     [
-      'Strider is away on the slope, listening.\nThe fire burns low and the hobbits\ncrowd together in the dell.',
+      'STRIDER: Face outward. Take a long stick\neach, and hold one end in the fire. They\nsit with their backs to it, and wait.',
       'The air grows cold. Something tall\nand dark stands on the slope. Then\nanother, and another.',
-      'Five tall figures come slowly down the\nslope. The others fall on their faces,\nshaking. Only Frodo keeps his feet.',
+      'Five tall shapes come over the lip.\nMerry and Pippin fall on their faces.\nSam shrinks close to Frodo’s side.',
       'Terror grips Frodo. A voice in his\nmind urges him, more and more\nstrongly, to put on the Ring.',
       'Through the Ring he sees them true:\npale faces, grey robes, silver helms\non grey hair. The tallest is crowned.',
-      'The Ring drags at him. But Frodo\nremembers Elves and starlight,\nand the sword in his hand.',
-      '“O Elbereth! Gilthoniel!” he cries,\nand stabs at the foot of the nearest.\nA cold pain pierces his shoulder.',
-      'Then fire blazes on the rim. Strider\ncomes down with a brand in each hand.\nThe shadows scatter before him.',
+      'The king springs, and his long knife\ngleams. Frodo hears himself cry out a\nname from the songs of the Elves.',
+      '“O Elbereth! Gilthoniel!” he cries, and\nstrikes at the feet of the crowned one.\nCold pain pierces his left shoulder.',
+      'Strider leaps past him out of the dark,\na flaming brand in either hand. Frodo\ndrags off the Ring, and knows no more.',
     ],
   ],
   road_wound: [
     'Strider and Frodo',
     [
-      'Strider kneels by Frodo. A long knife\nlies in the grass; as he lifts it the\nblade withers away like smoke.',
-      'STRIDER: A knife of the Enemy’s\nRiders. A sliver may remain in the\nwound, working toward his heart.',
+      'Only a slashed black cloak is left on\nthe turf, and a long thin knife. As\nStrider lifts it, the blade melts away.',
+      'STRIDER: Your sword hurt only his cloak.\nThe name you cried hurt him more. But\nthe point of this knife was missing.',
       'Sam sits by his master, afraid to\ntouch him. Merry and Pippin lift\ntheir faces; the cold still lingers.',
-      'STRIDER: My skill is small for such\nhurts. We must reach the house of\nElrond, and quickly.',
+      'He has leaves he found by their scent in\nthe dark. STRIDER: Athelas. The Men of\nthe West brought it here. It may help.',
       'They will not stay another hour on\nthe hill. By the first grey light\nthey are gone from Weathertop.',
     ],
   ],
   road_athelas: [
-    'Kingsfoil',
+    'Athelas',
     [
       'Days pass in weary walking. Frodo\ngrows paler, and the cold in his\nshoulder spreads toward his chest.',
-      'Strider stoops beside the way.\nSTRIDER: Athelas, a weed the country\nfolk call kingsfoil. Old Men brought it.',
+      'Strider stoops beside the way. He has\nfound more of the athelas. It grows only\nwhere his people once lived or camped.',
       'He bruises the leaves in hot water.\nA clean, sweet scent fills the air,\nand Frodo’s pain eases a little.',
       'STRIDER: I am no healer, and the\nwound is worse than any herb can mend.\nOnly Elrond can help him now.',
     ],
@@ -88,22 +88,22 @@ const scenes = {
   road_trolls: [
     'Stone in the glade',
     [
-      'In a glade beside the stream stand\nthree huge figures of grey stone: one\nstooping, one sitting, one upright.',
-      'SAM: Trolls! Turned to stone, every\none. Caught by the sun while they\nwere still at their wicked work.',
-      'FRODO: These are Bilbo’s trolls, from\nhis old tale. SAM: He taught me a\nrhyme about one. I know it by heart.',
-      'Sam recites it: a lonely troll, a bone\nhe will not share, and a stranger come\nfor his own leg. Frodo laughs aloud.',
-      'STRIDER: Gandalf caught them so, long\nago. They are stone now, and stone\nthey stay. But we must not linger.',
+      'In a clearing stand three huge trolls.\nOne is stooping, and the other two\nstand staring down at him.',
+      'PIPPIN: Trolls! Strider walks up to the\nstooping one. STRIDER: Up, old stone!\nAnd he breaks his stick across it.',
+      'FRODO: What are we about? These are the\nvery trolls that Bilbo met! STRIDER: And\none has a bird’s nest behind his ear.',
+      'Sam sings of a troll, an old bone, and a\nlad who kicks him and limps ever after.\nFRODO: He made that up himself!',
+      'FRODO: There is more in Sam than meets\nthe eye. He will be a wizard yet! SAM:\nI hope not, sir. Nor a warrior neither!',
     ],
   ],
   road_glorfindel: [
     'Hoofbeats on the Road',
     [
-      'Hoofbeats! A horse comes fast down\nthe Road. Strider draws his sword\nand stands before the hobbits.',
+      'Hoofs on the Road! They scramble up in\nthe heather. But these are light hoofs,\nand with them comes a ringing of bells.',
       'A white horse, and a rider in a cloak\nof pale grey: an elf-lord, gold-\nhaired, with a face of keen joy.',
       'GLORFINDEL: Mae govannen! I am\nGlorfindel, sent from Rivendell to seek\nyou. Elrond has had word of the Riders.',
-      'GLORFINDEL: There are Riders behind\nyou, and I fear others before you,\nnear the Ford. There is no time.',
+      'GLORFINDEL: I drove three of the Riders\nfrom the Bridge, and left a green jewel\nthere as a sign. Five are behind us now.',
       'He looks at Frodo and is grave.\nGLORFINDEL: Your hurt is deep. Take my\nhorse. He will bear you gently.',
-      'STRIDER: We keep together. Ride at the\nword, Frodo, and do not wait for us.\nThe Ford is not far now.',
+      'FRODO: I will not leave my friends in\ndanger! GLORFINDEL: Without you they\nwould be in none. It is you they hunt.',
     ],
   ],
   road_ford: [
@@ -181,6 +181,15 @@ Object.assign(LONG_ROAD_DIALOGUES, {
       'A stone bridge carries the Road over\nthe grey Hoarwell. The builders are\nlong gone, but their work stands.',
     ],
   },
+  road_trollhole: {
+    name: 'A stone door, ajar',
+    lines: [
+      'A path of heavy feet ends at a door in\nthe rock. It hangs askew upon a single\ngreat hinge.',
+      'Inside is a dry cave, old bones, some\ngreat empty jars and broken pots.',
+      'PIPPIN: If this is not a troll-hole,\nthen I never heard of one. Come away!',
+      'STRIDER: It is long since anything\nlived here. Look at the dust.',
+    ],
+  },
   road_beech: {
     name: 'A red-gold beech',
     lines: [
@@ -196,7 +205,7 @@ Object.assign(LONG_ROAD_DIALOGUES, {
   road_nine: {
     name: 'The far bank',
     lines: [
-      'The Riders wait in the shadow of the\ntrees across the water, and cannot\ncross. Frodo must go on alone.',
+      'The Riders sit their horses under the\ntrees across the water. They have not\ncrossed yet. Frodo is alone.',
     ],
   },
 });

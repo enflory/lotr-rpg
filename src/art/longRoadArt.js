@@ -80,69 +80,61 @@ export function makeSteedSheet() {
  */
 export function drawWraith(g, seen, leader = false) {
   g.clear();
-  // Shadow, then a robe that swells from hooded shoulders to a ragged hem.
-  const robe = seen ? [0xd4d6de, 0xaeb0bc, 0xf0f2f6, 0x70727e] : [0x12121a, 0x08080e, 0x1e1e2a, 0x000004];
-  const [body, shade, light, void_] = robe;
-  g.fillStyle(0x000000, seen ? 0.2 : 0.4).fillEllipse(0, 1, 26, 6);
-  g.fillStyle(shade).fillRect(-12, -5, 24, 5);
-  for (const x of [-12, -6, 0, 6]) g.fillStyle(body).fillRect(x, -2, 4, 2).fillStyle(void_).fillRect(x + 4, -1, 2, 2);
-  g.fillStyle(shade).fillRect(-10, -18, 20, 14);
-  g.fillStyle(body).fillRect(-9, -20, 18, 16);
-  g.fillStyle(light).fillRect(-6, -19, 3, 14);
-  g.fillStyle(shade).fillRect(-9, -8, 2, 4).fillRect(7, -9, 2, 5);
-  g.fillStyle(shade).fillRect(-8, -27, 16, 9);
-  g.fillStyle(body).fillRect(-7, -27, 14, 8);
-  g.fillStyle(shade).fillRect(-6, -35, 12, 10);
-  g.fillStyle(body).fillRect(-5, -35, 10, 9);
-  g.fillStyle(shade).fillRect(-3, -37, 6, 3);
-  g.fillStyle(void_).fillRect(-3, -32, 6, 6);
-  if (seen) {
-    g.fillStyle(0xffffff).fillRect(-2, -30, 1, 1).fillRect(1, -30, 1, 1);
-    g.fillStyle(0x9a9caa).fillRect(-2, -28, 4, 1);
-  } else {
-    g.fillStyle(0x3a1018).fillRect(-2, -30, 1, 1).fillRect(1, -30, 1, 1);
+  const [out, dim, body, lit] = seen
+    ? [0x4c5266, 0x8088a0, 0xb4bccc, 0xe8eef6]
+    : [0x020204, 0x07070c, 0x101018, 0x232330];
+  const r = (x, y, w, h, c, a = 1) => g.fillStyle(c, a).fillRect(x, y, w, h);
+  g.fillStyle(0x000000, seen ? 0.22 : 0.45).fillEllipse(0, 1, 24, 6);
+  // A long robe: narrow at the shoulder, falling in folds to a torn hem.
+  for (let y = 0; y < 34; y++) {
+    const half = Math.round(4.5 + (y / 34) ** 1.5 * 6);
+    const top = -34 + y;
+    r(-half - 1, top, half * 2 + 2, 1, out);
+    r(-half, top, half * 2, 1, body);
+    r(half - Math.ceil(half * 0.55), top, Math.ceil(half * 0.55), 1, dim);
+    r(-half + 1, top, 1, 1, lit);
+    if (y > 9) r(-1 - Math.round(y / 15), top, 1, 1, dim);
+    if (y > 14) r(2 + Math.round(y / 12), top, 1, 1, out);
   }
-  if (leader && seen)
-    g.fillStyle(0xf4f0d8).fillRect(-5, -38, 10, 2).fillRect(-5, -41, 2, 3).fillRect(-1, -42, 2, 4).fillRect(3, -41, 2, 3);
-}
-
-/**
- * A stone troll, feet-origin at bottom centre of a two-tile footprint.
- * @param {import('phaser').GameObjects.Graphics} g @param {'stooping'|'standing'|'seated'} kind
- */
-export function drawTroll(g, kind) {
-  const D = 0x4a4c52, M = 0x6f7279, L = 0x9a9da4, Y = 0x5a7a3a;
-  g.fillStyle(0x000000, 0.25).fillEllipse(0, 0, 40, 8);
-  if (kind === 'seated') {
-    g.fillStyle(D).fillRect(-17, -14, 34, 14).fillRect(-12, -36, 24, 24);
-    g.fillStyle(M).fillRect(-15, -13, 30, 12).fillRect(-10, -34, 20, 22);
-    g.fillStyle(L).fillRect(-10, -34, 20, 3).fillRect(-15, -13, 30, 2);
-    g.fillStyle(D).fillRect(-7, -46, 14, 12);
-    g.fillStyle(M).fillRect(-6, -45, 12, 10);
-    g.fillStyle(L).fillRect(-6, -45, 12, 2);
-    g.fillStyle(D).fillRect(-4, -41, 3, 2).fillRect(2, -41, 3, 2).fillRect(-3, -37, 6, 2);
-    g.fillStyle(D).fillRect(10, -30, 12, 6).fillRect(18, -26, 6, 10);
-    g.fillStyle(L).fillRect(12, -29, 8, 2);
-  } else if (kind === 'stooping') {
-    g.fillStyle(D).fillRect(-14, -14, 10, 14).fillRect(3, -14, 10, 14).fillRect(-16, -38, 32, 26);
-    g.fillStyle(M).fillRect(-12, -14, 6, 13).fillRect(5, -14, 6, 13).fillRect(-14, -36, 28, 23);
-    g.fillStyle(L).fillRect(-14, -36, 28, 3).fillRect(-12, -14, 6, 2);
-    g.fillStyle(D).fillRect(6, -48, 14, 13);
-    g.fillStyle(M).fillRect(7, -47, 12, 11);
-    g.fillStyle(L).fillRect(7, -47, 12, 2);
-    g.fillStyle(D).fillRect(9, -43, 3, 2).fillRect(15, -43, 3, 2).fillRect(10, -39, 7, 2);
-    g.fillStyle(D).fillRect(-22, -30, 8, 18).fillRect(-26, -16, 12, 5);
-  } else {
-    g.fillStyle(D).fillRect(-12, -16, 10, 16).fillRect(2, -16, 10, 16).fillRect(-14, -44, 28, 32);
-    g.fillStyle(M).fillRect(-10, -16, 6, 15).fillRect(4, -16, 6, 15).fillRect(-12, -42, 24, 29);
-    g.fillStyle(L).fillRect(-12, -42, 24, 3).fillRect(-10, -16, 6, 2);
-    g.fillStyle(D).fillRect(-6, -56, 14, 13);
-    g.fillStyle(M).fillRect(-5, -55, 12, 11);
-    g.fillStyle(L).fillRect(-5, -55, 12, 2);
-    g.fillStyle(D).fillRect(-3, -51, 3, 2).fillRect(3, -51, 3, 2).fillRect(-2, -47, 7, 2);
-    g.fillStyle(D).fillRect(-22, -42, 8, 22).fillRect(14, -42, 8, 22);
+  for (const [x, h] of [[-11, 2], [-7, 4], [-3, 2], [1, 3], [5, 5], [9, 2]]) r(x, -1, 3, h - 1, body);
+  for (const x of [-8, -4, 0, 4, 8]) r(x, -3, 1, 4, out);
+  // Shoulders and the deep hood.
+  r(-8, -34, 16, 4, out);
+  r(-7, -34, 14, 4, body);
+  r(-7, -34, 5, 1, lit);
+  r(-6, -44, 12, 11, out);
+  r(-4, -46, 8, 2, out);
+  r(-5, -44, 10, 10, body);
+  r(-3, -45, 6, 1, body);
+  r(-5, -43, 1, 8, lit);
+  r(3, -44, 2, 10, dim);
+  if (!seen) {
+    r(-3, -42, 6, 8, 0x000000);
+    return;
   }
-  g.fillStyle(Y).fillRect(-8, -12, 3, 2).fillRect(6, -2, 4, 2).fillRect(-14, -30, 2, 3);
+  // Through the Ring: a white face, burning eyes, and grey hair under a helm.
+  r(-3, -42, 6, 8, 0xeef2f8);
+  r(-3, -42, 1, 8, 0xaab2c2);
+  r(2, -41, 1, 7, 0xaab2c2);
+  r(-2, -40, 2, 1, 0x2a2030);
+  r(1, -40, 1, 1, 0x2a2030);
+  r(-1, -40, 1, 1, 0xff5a3a);
+  r(1, -40, 1, 1, 0xff5a3a);
+  r(-1, -36, 2, 1, 0x6a7082);
+  r(-5, -44, 10, 2, 0xc8d0dc);
+  // Haggard hands, and a sword of steel in each right one.
+  r(-10, -23, 3, 3, 0xe8ecf4);
+  r(8, -24, 3, 3, 0xe8ecf4);
+  r(-10, -44, 1, 22, 0xf4f8ff);
+  r(-9, -43, 1, 20, 0x9aa6ba);
+  r(-12, -23, 6, 1, 0x707a90);
+  if (leader) {
+    // The tallest wears a crown on his helm, and holds the long pale knife.
+    for (const [x, h] of [[-5, 4], [-2, 5], [1, 5], [4, 4]]) r(x, -44 - h, 2, h, 0xfff0b8);
+    r(-5, -45, 11, 2, 0xd8c070);
+    r(9, -36, 1, 12, 0xffffff);
+    r(10, -35, 1, 10, 0xb8f0e8);
+  }
 }
 
 /** The flat stone with Gandalf's mark: a G and three strokes. */

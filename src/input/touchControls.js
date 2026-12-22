@@ -11,7 +11,7 @@
 // events.
 
 /** Movement axes driven by the virtual pad. Mutated in place; read every frame. */
-const direction = { up: false, down: false, left: false, right: false };
+const direction = { up: false, down: false, left: false, right: false, hurry: false };
 
 /** @type {Set<(button: string) => void>} */
 const buttonListeners = new Set();
@@ -51,13 +51,13 @@ export function directionFromDelta(dx, dy, deadzone = PAD_DEADZONE) {
   return out;
 }
 
-/** @returns {{up: boolean, down: boolean, left: boolean, right: boolean}} live pad state */
+/** @returns {{up: boolean, down: boolean, left: boolean, right: boolean, hurry: boolean}} live pad state */
 export function touchDirection() {
   return direction;
 }
 
 /**
- * Subscribe to virtual button presses ('action', 'inventory', 'objective', 'mute').
+ * Subscribe to virtual button presses ('action', 'book', 'inventory', 'objective', 'mute').
  * @param {(button: string) => void} fn
  * @returns {() => void} unsubscribe
  */
@@ -71,7 +71,7 @@ function emit(button) {
 }
 
 function clearDirection() {
-  direction.up = direction.down = direction.left = direction.right = false;
+  direction.up = direction.down = direction.left = direction.right = direction.hurry = false;
 }
 
 /** True once the device has opted into touch controls — scenes reword key hints. */
@@ -149,6 +149,8 @@ function buildDom() {
     const dx = e.clientX - (rect.left + rect.width / 2);
     const dy = e.clientY - (rect.top + rect.height / 2);
     Object.assign(direction, directionFromDelta(dx, dy));
+    // A thumb pushed right out past the rim is a hobbit in a hurry.
+    direction.hurry = Math.hypot(dx, dy) > rect.width / 2 + 6;
     const max = rect.width / 2 - 14;
     const len = Math.hypot(dx, dy) || 1;
     const clamp = Math.min(1, max / len);
@@ -179,6 +181,7 @@ function buildDom() {
 
   const menus = document.createElement('div');
   menus.id = 'touch-menus';
+  menus.appendChild(button('B', 'Book', 'touch-btn touch-btn-small'));
   menus.appendChild(button('I', 'Inventory', 'touch-btn touch-btn-small'));
   menus.appendChild(button('Q', 'Objective', 'touch-btn touch-btn-small'));
   menus.appendChild(button('M', 'Mute', 'touch-btn touch-btn-small'));

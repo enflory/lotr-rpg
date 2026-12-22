@@ -267,7 +267,10 @@ test('the marish: maggot, the waggon ride, and the ferry crossing', async ({ pag
   ]);
 });
 
-test('talking to Gandalf reveals the Ring and sets the story flag', async ({ page }) => {
+test('Gandalf comes in from the doorstep and tells the Shadow of the Past by the fire', async ({
+  page,
+}) => {
+  test.setTimeout(150_000);
   await startGame(page);
 
   // Teleport next to Gandalf (tile 19,8 in the Shire)
@@ -277,7 +280,8 @@ test('talking to Gandalf reveals the Ring and sets the story flag', async ({ pag
   });
 
   // SPACE opens the dialogue, then completes/advances each typewritten
-  // line; keep pressing until the stage closes and the flag lands.
+  // line; keep pressing, through the round door and the talk by the hearth,
+  // until the stage closes and the flag lands.
   await press(page, ' ');
   await expect
     .poll(
@@ -289,7 +293,7 @@ test('talking to Gandalf reveals the Ring and sets the story flag', async ({ pag
         if (!done) await press(page, ' ', 60);
         return done;
       },
-      { timeout: 30_000, intervals: [100] },
+      { timeout: 120_000, intervals: [100] },
     )
     .toBe(true);
 
@@ -299,6 +303,13 @@ test('talking to Gandalf reveals the Ring and sets the story flag', async ({ pag
   }));
   expect(state.flags.metGandalf).toBe(true);
   expect(state.objective).toMatch(/Sam/);
+  // The curtains are open again, nothing of the scene is left, and he goes.
+  const room = await page.evaluate(() => {
+    const s = window.__game.scene.getScene('WorldScene');
+    return { zone: s.zoneKey, active: !!s.shadow?.active, dark: !!s.shadow?.dark?.active };
+  });
+  expect(room).toEqual({ zone: 'bagend', active: false, dark: false });
+  await page.waitForFunction(() => window.__state.flags.gandalfGone, null, { timeout: 20_000 });
 });
 
 test('exploration: pickups collect and the overlay tallies them', async ({ page }) => {
@@ -358,7 +369,7 @@ test('the fox crosses a roomy hollow without touching the resting party', async 
     const tick = (now) => {
       const ev = scene.foxEvent;
       if (ev?.phase === 'done') return;
-      if (ev) {
+      if (ev?.fox) {
         const fox = ev.fox;
         const motion = window.__foxMotion;
         const party = [scene.player, ...scene.followers];
@@ -388,7 +399,29 @@ test('the fox crosses a roomy hollow without touching the resting party', async 
   // Keep Down held across the approach and dialogue: it must not walk Frodo
   // into the crossing while the fox is moving.
   await page.keyboard.down('ArrowDown');
-  await page.waitForFunction(() => window.__game.scene.getScene('WorldScene').dialogActive);
+  // They settle down for the night first, and the fox comes when they sleep.
+  await page.waitForFunction(
+    () => window.__game.scene.getScene('WorldScene').dialogKey === 'fox_sleep',
+  );
+  await expect
+    .poll(
+      async () => {
+        const key = await page.evaluate(() => {
+          const s = window.__game.scene.getScene('WorldScene');
+          return s.dialogActive ? s.dialogKey : null;
+        });
+        if (key === 'fox_sleep') await press(page, ' ');
+        return key;
+      },
+      { timeout: 20_000, intervals: [120] },
+    )
+    .toBe('fox_thought');
+  expect(
+    await page.evaluate(() => {
+      const s = window.__game.scene.getScene('WorldScene');
+      return [s.player, ...s.followers].every((p) => Math.abs(p.angle) === 90);
+    }),
+  ).toBe(true);
   expect(
     await page.evaluate(() => window.__game.scene.getScene('WorldScene').followers.length),
   ).toBe(2);

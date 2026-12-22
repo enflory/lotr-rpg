@@ -3,6 +3,56 @@
 Versions track chapter milestones: `0.<chapter>.x` while a chapter is in
 progress, `1.0.0` when all ten chapters of _Fellowship_ are playable.
 
+## 0.6.1 — 2026-12-21
+
+"The Red Book": one pass over all six playable chapters, for the reader who
+knows the books. No new chapter and no change to the save format (v1).
+
+### The world
+
+- Every wild zone from Crickhollow to Rivendell is shaded as country, with its
+  own trees, water, rock and light, where it used to be plain tiles; Bree is
+  built of stone below and timber above; the inns, Bag End, Tom's house and
+  Rivendell are furnished
+- Landmarks have their own shape: Weathertop's broken ring, the stone trolls,
+  the Last Bridge, the Ford and its flood
+- The flood keeps to its banks and breaks over them; Gandalf's white horses come
+  down it rank on rank, and the Riders on the bank are carried in with the rest
+- A painted title screen: dusk over the Shire, with everyone who has joined so
+  far walking the Road
+
+### The book
+
+- "The Shadow of the Past" is played by the parlour fire at Bag End, with the
+  Ring in the flames and the letters on it
+- The Red Book (**B**): a map that is inked in as far as Frodo has walked, 64
+  pages written by looking and listening, and the things he carries
+- 49 portraits, drawn from the book's descriptions, beside the dialogue
+- Chapter cards with Tolkien's titles and dates
+- Corrections and additions in every chapter; each decision is in `docs/lore/`,
+  including a new note for chapter one
+
+### The playing of it
+
+- Gold marks where the story goes on; a small pale mark means something new to
+  hear or look at, and goes out once it has been heard
+- **Q** also points an arrow at the next step, across zones if need be
+- **SHIFT**, or a thumb pushed past the rim of the pad, hurries the party
+- Every place has its own background sound, and footsteps change with the ground
+- Nobody can outrun the Black Rider, and **Q** does not point back at him
+
+### Fixed
+
+- Three effects of chapter six were made with an invisible fill and never seen:
+  the rising of the Ford, the shadow that falls between Frodo and Bilbo, and the
+  hush before Frodo speaks at the Council
+- About sixty lines that sat too close to the published text are now paraphrase
+
+### Infrastructure
+
+- `e2e/redBook.spec.js` in a twelfth CI shard; new unit suites for the book, the
+  cues, the ambience, the interiors and the fireside scene
+
 ## 0.6.0 — 2026-10-04
 
 Chapter 6, "Rivendell": from Frodo's stand at the Ford to the Company of nine

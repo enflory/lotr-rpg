@@ -108,16 +108,21 @@ it('does not stand outside Bag End once he has gone', () => {
   expect(gandalfs).toHaveLength(2); // one at the party, one after the time skip
   const after = gandalfs.find((n) => n.when({ prologueDone: true }));
   expect(after.when({ prologueDone: true, gandalfGone: true })).toBeFalsy();
+  // Nor while he is indoors by the fire.
+  expect(after.when({ prologueDone: true, gandalfInside: true })).toBeFalsy();
 });
 
-it('says his farewell exactly once and points Frodo at the East Road', () => {
+it('says his farewell exactly once and never on a doorstep', () => {
   // The Ring and the farewell are one conversation, so there is no way to
   // hear the first and walk off without seeing him go.
-  const farewell = DIALOGUES.gandalf.stages.filter((s) =>
+  const farewell = DIALOGUES.shadow_past.stages.filter((s) =>
     [].concat(s.set ?? []).includes('metGandalf'),
   );
   expect(farewell).toHaveLength(1);
   expect(farewell[0].set).toContain('gandalfLeft');
   expect(farewell[0].when({})).toBe(true);
   expect(farewell[0].when({ metGandalf: true })).toBe(false);
+  expect(DIALOGUES.gandalf.stages.some((s) => [].concat(s.set ?? []).includes('metGandalf'))).toBe(
+    false,
+  );
 });

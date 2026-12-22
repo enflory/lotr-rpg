@@ -194,6 +194,8 @@ export const woodyend = {
     { key: 'elf_c', x: 57, y: 16, dir: 'left', when: (f) => f.escapedRider },
   ],
   doors: [],
+  // The ferns beside the road, where the first hoofbeats are heard.
+  waymarks: [{ x: 11, y: ROAD_Y[11], when: (f) => !f.escapedRider }],
   signs: [
     { x: 55, y: 17, dialogue: 'elf_feast' },
     { x: 56, y: 17, dialogue: 'elf_feast' },

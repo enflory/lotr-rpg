@@ -74,6 +74,7 @@
  * @property {DoorDef[]} doors
  * @property {SignDef[]} signs
  * @property {ExitDef[]} exits
+ * @property {{x: number, y: number, when: (flags: Record<string, boolean>) => boolean}[]} [waymarks] where a scripted scene waits, for the arrow that Q shows
  * @property {InteractionDef[]} [interactions]
  * @property {PickupDef[]} [pickups]
  * @property {(scene: any) => void} [onDialogueLine] presentation for a dialogue page
@@ -86,6 +87,8 @@
  * @property {string[]} lines
  * @property {(flags: Record<string, boolean>, count: (item: string) => number) => boolean} [when] first matching stage wins
  * @property {string|string[]} [set] flag(s) set when the dialogue closes
+ * @property {boolean} [leads] carries the story on although it hands out no objective
+ * @property {boolean} [aside] hands out an objective although it is only an errand
  * @property {string} [objective] new objective banner text
  * @property {string} [join] character key that becomes the follower
  * @property {string|string[]} [give] item key(s) granted when the dialogue closes

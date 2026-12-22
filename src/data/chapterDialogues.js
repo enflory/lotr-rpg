@@ -40,9 +40,9 @@ export const CHAPTER_DIALOGUES = {
         lines: [
           "Steam rises from the dishes.\nMrs. Maggot's mushrooms are here,\nand there is room for everyone.",
           'A bath, dry clothes, and supper!\nFor a little while, the ferry\nand the dark road seem far away.',
-          'You mean to leave the Shire, Frodo.\nWe have been fitting the clues\ntogether for quite some time.',
+          'You mean to leave the Shire, Frodo. I\nonce saw Bilbo vanish on the open road,\nand I have been watching ever since.',
           'I meant to slip away quietly.\nHow could I ask you to share\nsomething so dangerous?',
-          'Sam has been helping us.\nWe know more than you supposed,\nand our own packs are ready.',
+          'Sam was our best spy, till Gandalf had\nhim by the ear. We know about the Ring,\nand our own packs are ready.',
           'I could not let you go alone, sir.\nNot even if you told me to.\nI hope you can forgive the secret.',
           'I will stay and keep the lamps lit.\nIf Gandalf comes, I can tell him\nwhere you have gone.',
           'The road may be watched.\nWe can pass under the High Hay\nand enter the forest at dawn.',
@@ -57,6 +57,7 @@ export const CHAPTER_DIALOGUES = {
     name: 'Hot Water and Dry Towels',
     lines: [
       'Steam curls above the waiting tubs.\nAfter the road and the river,\neven the soap smells welcoming.',
+      'Three tubs, and Pippin has had one. He\nsang at the top of his voice, and most\nof the water is on the floor.',
     ],
   },
   crickhollow_belongings: {
@@ -81,6 +82,7 @@ export const CHAPTER_DIALOGUES = {
     name: 'A Sheltered Lawn',
     lines: [
       'The house sits quietly among grass\nand a few trees. Beyond the hedge,\nBuckland grows still for the night.',
+      'A horn hangs by the lane. The Horn-call\nof Buckland has not been blown since the\nwhite wolves crossed the frozen River.',
     ],
   },
   fatty: {
@@ -96,8 +98,8 @@ export const CHAPTER_DIALOGUES = {
       {
         when: (f) => !f.hedgeEntered,
         lines: [
-          'Dew drips above the tunnel mouth.\nMerry opens the iron gate;\nthe ponies hesitate behind him.',
-          'Beyond the hedge, wet trunks stand\nclose together. Even your footsteps\nseem to be listened to.',
+          'Dew drips in the tunnel under the\nHedge. Merry locks the iron gate behind\nyou. It shuts with a clang.',
+          'MERRY: That is the Shire behind us. This\nis the edge of the Old Forest. PIPPIN:\nAre the stories about it true?',
         ],
         set: 'hedgeEntered',
         objective: 'Explore the paths of the Old Forest',
@@ -111,14 +113,14 @@ export const CHAPTER_DIALOGUES = {
       {
         when: (f) => !f.bonfireSeen,
         lines: [
-          'Grass opens around blackened stumps.\nAbove them, a patch of sky\nlooks almost startlingly blue.',
-          'Merry recalls trees crowding the\nhedge, and Bucklanders burning them.\nThe forest has kept the scar.',
+          'Rough grass, tall nettles and thistles,\nand willow-herb gone to fluffy seed. No\ntree has ever come back here.',
+          'MERRY: The trees attacked the Hedge\nonce, and we burned them back. They\nhave been unfriendly ever since.',
         ],
         set: 'bonfireSeen',
       },
       {
         lines: [
-          'No young tree grows among\nthese old scars. The path\ncontinues toward higher ground.',
+          'No tree grows in the glade, though the\nfire was long ago. The path goes on\ntoward higher ground.',
         ],
       },
     ],
@@ -130,7 +132,7 @@ export const CHAPTER_DIALOGUES = {
         when: (f) => !f.hillSeen,
         lines: [
           'The hill lifts you into sunlight.\nBeyond the treetops, the downs\nstand faint against the east.',
-          'Below, the paths vanish in leaves.\nThe ponies crop the short grass\nwhile Merry studies the land.',
+          'MERRY: That line in the trees is the\nWithywindle valley. All the queerness\nof the wood comes out of it, they say.',
         ],
         set: 'hillSeen',
         objective: 'Find a way onward through the forest',
@@ -179,7 +181,7 @@ export const CHAPTER_DIALOGUES = {
         when: (f) => !f.forestSong,
         lines: [
           'You try a walking tune to hearten\nthe others. Your voice sounds small\nunder the motionless branches.',
-          'The final note dies quickly.\nNobody starts the next verse.',
+          'The last words fade. Behind you a great\nbough comes down across the path with a\ncrash. MERRY: They did not like that.',
         ],
         set: 'forestSong',
       },
@@ -208,6 +210,7 @@ export const CHAPTER_DIALOGUES = {
     name: 'A Fading Track',
     lines: [
       'For a few yards the way is plain.\nThen fern and fallen twigs\nmake a secret of it again.',
+      'PIPPIN: Hi! We mean you no harm! Only\nlet us by! The shout falls dead, as if\na curtain had come down on it.',
     ],
   },
   river_lilies: {
@@ -302,7 +305,7 @@ export const CHAPTER_DIALOGUES = {
       {
         when: (f) => !f.willowFreed,
         lines: [
-          'Tom lays a hand against the bark.\nHis song turns stern; each word\nfalls clear through the rustling.',
+          'Tom sings low into the crack. Then he\nbreaks off a branch and beats the tree\nwith it. Back to sleep, old Willow-man!',
           "The cracks open at Tom's command.\nMerry and Pippin are within reach!",
           'Tom gathers his lilies again.\nFollow the river east: a warm\nhouse waits beyond the trees.',
         ],
@@ -324,8 +327,20 @@ export const CHAPTER_DIALOGUES = {
   },
   goldberry: {
     name: 'Goldberry',
-    lines: [
-      'The river has brought you safely.\nLet the water and the lamplight\ntake some of your weariness.',
+    stages: [
+      {
+        when: (f) => f.houseSupper,
+        lines: [
+          'FRODO: Fair lady, who is Tom Bombadil?\nGoldberry stands still a moment, and\nsmiles. GOLDBERRY: He is.',
+          'He is master here, of hill and stream\nand tree. Yet he owns none of it. What\ngrows in this land is its own.',
+        ],
+      },
+      {
+        lines: [
+          'The river has brought you safely.\nLet the water and the lamplight\ntake some of your weariness.',
+          'Sleep sound, whatever you may hear. Only\nthe moon and stars come in at these\nwindows, and sometimes a hill wind.',
+        ],
+      },
     ],
   },
   house_welcome: {
@@ -376,8 +391,8 @@ export const CHAPTER_DIALOGUES = {
       {
         when: (f) => !f.houseNightOne,
         lines: [
-          'On the first night, Frodo dreams\nof a great tower and a prisoner\nunder a troubled sky.',
-          'Wings cross the darkness.\nHe wakes to rain at the windows\nand the smell of breakfast.',
+          'On the first night Frodo dreams of a\ntall tower and an old man on it. Great\nwings come out of the dark for him.',
+          'Pippin hears willow-fingers at the pane,\nMerry dreams of water, and Sam sleeps\nlike a log. Morning comes with rain.',
         ],
         set: 'houseNightOne',
         objective: "Listen to Tom's stories while the rain falls",
@@ -392,7 +407,9 @@ export const CHAPTER_DIALOGUES = {
         objective: 'Ask Tom for farewell counsel before crossing the downs',
       },
       {
-        lines: ['It is still the rainy morning.\nJoin Tom by the hearth;\nthere is more to hear.'],
+        lines: [
+          'Still the rainy morning. Goldberry has\nthe whole wood to wash before winter,\nsays Tom. Come in by the fire.',
+        ],
       },
     ],
   },
@@ -436,8 +453,8 @@ export const CHAPTER_DIALOGUES = {
       {
         when: (f) => !f.houseRing,
         lines: [
-          'Tom turns the Ring in his fingers\nand slips it on. He remains\nplainly visible, smiling.',
-          'When Frodo tries it himself,\nTom looks straight at him.\nThe hiding has not worked on Tom.',
+          'Tom holds the Ring to his eye, and for\na moment it gleams blue. He slips it\non, and does not vanish at all.',
+          'Then the Ring itself is gone! Tom laughs\nand hands it back. Frodo tries it on,\nand Tom looks straight at him.',
           'Frodo puts it safely away.\nNight settles on the house again;\nreturn to the guest beds.',
         ],
         set: 'houseRing',
@@ -464,9 +481,9 @@ export const CHAPTER_DIALOGUES = {
         lines: [
           'Tom gives Frodo a verse to call him\nby, if trouble finds them while they\nare still inside his own country.',
           'Ho! Tom, old Tom, Tom of the meadow!\nBy fern and fountain, by sun and\nshadow,',
-          'By the green of your door, by your\nfire, hear us and help us: our\nneed is dire!',
+          'By the green of your door, by your\nhearth burning bright, your friends\nare in darkness: come, let in light!',
           'Frodo says it over until the words\nsit easily, and Tom nods at him\nlike a man closing a gate.',
-          'Keep to the green grass, he says.\nDo not go near cold stone, and do\nnot sleep in the shadow of it.',
+          'Keep to the green grass, he says. Pass\nany barrow on its west side, and leave\nold stones and cold Wights alone.',
         ],
         set: ['learnedSong', 'chapter3'],
         give: 'tom_song',
@@ -488,7 +505,7 @@ export const CHAPTER_DIALOGUES = {
         when: (f) => !f.goldberryFarewell,
         lines: [
           'Turning back, you can still see the\ngreen edge of the valley, and a small\nbright figure standing above it.',
-          'Goldberry lifts her hand and points\neast along the chalk. Then a fold of\nthe hills takes the house away.',
+          'Goldberry lifts her hand and points\nalong the chalk. Then a fold of the\nhills takes the house away.',
         ],
         set: 'goldberryFarewell',
       },
@@ -535,7 +552,7 @@ export const CHAPTER_DIALOGUES = {
         when: (f) => !f.downsFog,
         lines: [
           'Beyond the outlook, the track dips\ninto a hollow. A single dark stone\nstands in the midst of the turf.',
-          'It is cold under your hand, though\nthe sun is high. Its shadow points\nnorth, and it is very good to sit in.',
+          'It is cold under your hand, though the\nsun is high. At this hour it casts no\nshadow. You sit with your backs to it.',
           'You eat, and the warmth makes you\nheavy, and one after another the\nfour of you fall asleep against it.',
           'You wake together under a roof of\nmist. Evening has come. The ponies\nshift uneasily beside the stone.',
           'Sam, Merry and Pippin draw close.\nYou set off in single file, Frodo\nleading north-east along the chalk.',
@@ -601,7 +618,7 @@ export const CHAPTER_DIALOGUES = {
       {
         when: (f) => f.barrowTaken && !f.barrowWoke,
         lines: [
-          'You come round flat on your back on\ncold stone, in a light that is green\nand comes from nowhere in the wall.',
+          'You come round flat on your back on\ncold stone, in a pale green light that\nseems to come out of yourself.',
           'Sam, Merry and Pippin lie in a row\nbeside you, white-dressed and\ncircleted, with their hands folded.',
           'A long naked sword has been laid\nacross the three of them at the neck.\nNone of them is breathing hard.',
           'From the far end of the chamber a\nvoice begins to sing, slow and cold,\nabout dead things staying dead.',
@@ -661,7 +678,7 @@ export const CHAPTER_DIALOGUES = {
         lines: [
           'You bend beside Merry, but he will\nnot wake. Then you remember Tom,\nand the song he taught you.',
           'Ho! Tom, old Tom, Tom of the meadow!\nBy fern and fountain, by sun and\nshadow,',
-          'By the green of your door, by your\nfire, hear us and help us: our\nneed is dire!',
+          'By the green of your door, by your\nhearth burning bright, your friends\nare in darkness: come, let in light!',
           'Nothing. Then, a long way off and\ncoming quickly, somebody is singing\nback through the solid earth.',
           'The end of the chamber falls in.\nDaylight comes through the gap all\nat once, and the cold song stops.',
           'Tom stoops in with the sun behind\nhim, and the dark goes out of the\nbarrow the way water leaves a cup.',
@@ -689,9 +706,9 @@ export const CHAPTER_DIALOGUES = {
       {
         when: (f) => !f.barrowBlades,
         lines: [
-          'Tom carries the hoard out and lays\nit on the grass, and leaves it there\nfor anyone or anything to take.',
-          'Out of it he picks four short blades,\nleaf-shaped, damasked in red and\ngold, one for each of you.',
-          'They were forged against a kingdom\nin the north that has been gone a\nlong time. The edges are still keen.',
+          'Tom heaps the hoard on the grass, free\nto all finders. He keeps one thing: a\nbrooch of blue stones, for Goldberry.',
+          'He remembers the lady who wore it. Then\nhe picks out four short blades, leaf-\nshaped, damasked in red and gold.',
+          'As he tells who made them you seem to\nsee tall Men with bright swords, and\nthe last has a star upon his brow.',
         ],
         set: 'barrowBlades',
         give: 'barrow_blades',
@@ -710,7 +727,7 @@ export const CHAPTER_DIALOGUES = {
       { when: (f) => !f.barrowRescued, lines: ['Merry lies still.\nHe cannot answer you yet.'] },
       {
         lines: [
-          'Merry sits up talking about a spear\nin his side, and men coming out of\nthe dark, and a king who fell here.',
+          'Merry sits up, clutching at his heart.\nHe cries out that Carn Dum has fallen on\nthem in the dark, and names a spear.',
           'Then it goes, the way a dream goes,\nand he cannot say a word of it back.\nHe looks at the three of you.',
           'He draws a long unsteady breath and\nasks, quite reasonably, what any of\nyou think you were doing.',
         ],
@@ -729,8 +746,8 @@ export const CHAPTER_DIALOGUES = {
       {
         when: (f) => !f.poniesRecovered,
         lines: [
-          'Tom whistles once, and the ponies\ncome up over the shoulder of the\nhill with his own fat pony leading.',
-          'He calls them Sharp-ears, Wise-nose,\nSwish-tail, Bumpkin and White-socks,\nand they answer as if always so.',
+          'Tom whistles, and the ponies come up\nover the hill with his own stout pony\nleading them: old Fatty Lumpkin.',
+          'He calls them Sharp-ears, Wise-nose,\nSwish-tail, Bumpkin and White-socks.\nMerry had never named them at all.',
           'The packs are on them and nothing\nis missing. Tom will come as far\nas the Road, and no further.',
         ],
         set: 'poniesRecovered',
@@ -761,6 +778,13 @@ export const CHAPTER_DIALOGUES = {
       {
         lines: ['Tom has gone home.\nThe East Road leads toward Bree;\nthis chapter is complete.'],
       },
+    ],
+  },
+  road_dike: {
+    name: 'The Old Dike',
+    lines: [
+      'A deep dike and a steep green wall lie\nbetween the downs and the Road. It was\nonce the edge of a kingdom, says Tom.',
+      'Some old grief belongs to it. Tom looks\naway, and will not tell it.',
     ],
   },
   road_east: {

@@ -49,6 +49,8 @@ export const SHARDS = {
   // Rivendell: two route segments, then staging and phone coverage.
   shard10: ['routeRivendell.spec.js'],
   shard11: ['rivendellStaging.spec.js', 'rivendellTouch.spec.js'],
+  // The Red Book, cues, the arrow, faces, chapter cards and the title screen.
+  shard12: ['redBook.spec.js'],
 };
 
 export const SHARD_NAMES = Object.keys(SHARDS);
