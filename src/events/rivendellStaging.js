@@ -13,11 +13,20 @@ export const AT = {
   giftSpot: { zone: 'rivendellroom', x: 19, y: 7 },
   // The hall: the high table and the hearth
   tableCue: { zone: 'rivendellhall', x: 15, y: 8 },
+  elrondComes: { zone: 'rivendellhall', x: 11, y: 14 },
+  elrondWakes: { zone: 'rivendellhall', x: 5, y: 15 },
+  hallDoor: { zone: 'rivendellhall', x: 15, y: 19 },
+  striderComes: { zone: 'rivendellhall', x: 5, y: 16 },
+  samCalls: { zone: 'rivendellhall', x: 9, y: 15 },
   hearthCue: { zone: 'rivendellhall', x: 4, y: 14 },
   // The porch above the river, and the garden
   councilCue: { zone: 'rivendell', x: 48, y: 21 },
+  // Sam was not asked, and sits on the floor in the corner all morning.
+  samCorner: { zone: 'rivendell', x: 45, y: 26 },
+  samSpeaks: { zone: 'rivendell', x: 47, y: 22 },
   benchCue: { zone: 'rivendell', x: 36, y: 33 },
   gateCue: { zone: 'rivendell', x: 30, y: 39 },
+  billAtGate: { zone: 'rivendell', x: 34, y: 40 },
   roadSouth: { zone: 'rivendell', x: 30, y: 42 },
   walkersFrom: { zone: 'rivendell', x: 30, y: 33 },
   // Merry and Pippin come up the garden path
@@ -62,4 +71,5 @@ export const COUNCIL_SEATS = [
   { key: 'erestor', x: 46, y: 17, dir: 'down' },
   { key: 'galdor', x: 50, y: 17, dir: 'down' },
   { key: 'bilboelder', x: 51, y: 24, dir: 'left' },
+  { key: 'glorfindel', x: 52, y: 20, dir: 'left' },
 ];

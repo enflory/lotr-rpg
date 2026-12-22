@@ -107,9 +107,13 @@ test('the sword prompt waits; the flood sweeps the Nine; Continue after it lands
   await shot(page, 'flood-rising');
   // Sample the white horses while they run: they only ever go down the channel.
   await press(page);
-  await page.waitForFunction(() => window.__game.scene.getScene('WorldScene').dialogIndex >= 7);
+  await page.waitForFunction(() => window.__game.scene.getScene('WorldScene').storyBeat?.busy);
   await page.waitForTimeout(700);
   await shot(page, 'flood-horses');
+  // Every Rider ends in the river, the ones who were still on the bank included.
+  await page.waitForFunction(() => !window.__game.scene.getScene('WorldScene').storyBeat?.busy);
+  const dry = await ev(page, 's.road.riders.filter((r) => r.x < 28 * 16 || r.x > 34 * 16).length');
+  expect(dry).toBe(0);
   await untilPage(page, 'rv_flood', 'dark');
   expect(await ev(page, 's.road.riders.every((r) => r.alpha === 0)')).toBe(true);
   // The ending is dark, and the next thing is the house, with nothing left running.
@@ -158,7 +162,7 @@ test('the evening is for the hall: the way out is shut until the Hall of Fire, a
   const errors = watchErrors(page);
   await checkpoint(page, 'rivendellhall', 'fromRooms', through('rv_feast'));
   expect(await ev(page, 's.npcs.map((n) => n.getData("key")).sort().join()')).toBe(
-    'arwen,bilboelder,dunadan,elrond,gandalfrv,gloin',
+    'arwen,elrond,gandalfrv,gloin,glorfindel',
   );
   // Out of sequence: the east door stays shut.
   await walk(page, 30, 9);
@@ -179,18 +183,20 @@ test('the evening is for the hall: the way out is shut until the Hall of Fire, a
   expect(errors).toEqual([]);
 });
 
-test('Rise and speak waits for the player; the Ring lies on the stone for one page; the seats empty', async ({
+test('Rise and speak waits for the player; the Ring is held up and put away; the seats empty', async ({
   page,
 }) => {
   test.setTimeout(240000);
   const errors = watchErrors(page);
   await checkpoint(page, 'rivendell', 'porch', through('rv_council2'));
   expect(await ev(page, 's.rv.shards.visible')).toBe(false);
-  expect(await ev(page, 's.npcs.length')).toBe(10);
+  expect(await ev(page, 's.npcs.length')).toBe(11);
+  // Sam was not invited, and is sitting in the corner.
+  expect(await ev(page, 's.rv.corner.visible')).toBe(true);
   await shot(page, 'council-seats');
   await act(page, 'rv_council2');
   expect(await ev(page, 's.rv.shards.visible')).toBe(true);
-  // The Ring is never left on the stone, and a reload cannot bring it back.
+  // The Ring is never left out, and a reload cannot bring it back.
   expect(await ev(page, '!!s.rv.ring')).toBe(false);
   await reload(page, 'rivendell');
   expect(await ev(page, '!!s.rv.ring')).toBe(false);
@@ -301,7 +307,7 @@ test('a reload in the middle of the feast replays it from the hall', async ({ pa
   await untilPage(page, 'rv_feast', 'gloin');
   await reload(page, 'rivendellhall');
   expect(await ev(page, 'window.__state.flags.feastHeld')).toBeFalsy();
-  expect(await ev(page, 's.npcs.length')).toBe(6);
+  expect(await ev(page, 's.npcs.length')).toBe(5);
   await act(page, 'rv_feast');
   await flag(page, 'feastHeld');
   expect(errors).toEqual([]);

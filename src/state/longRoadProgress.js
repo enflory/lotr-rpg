@@ -47,7 +47,7 @@ export const LONG_ROAD_BEATS = [
     key: 'road_athelas',
     flag: 'athelasFound',
     zone: 'trollshaws',
-    objective: 'Look for kingsfoil by the roadside',
+    objective: 'Look for athelas by the roadside',
   },
   {
     key: 'road_trolls',

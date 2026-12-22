@@ -3,6 +3,7 @@ import { gameState } from './state/GameState.js';
 import { BootScene } from './scenes/BootScene.js';
 import { TitleScene } from './scenes/TitleScene.js';
 import { WorldScene } from './scenes/WorldScene.js';
+import { RedBookScene } from './scenes/RedBookScene.js';
 import { initTouchControls } from './input/touchControls.js';
 
 // The game plays in a 320×240 view, but the canvas is 3× that so text
@@ -17,7 +18,7 @@ const config = {
     default: 'arcade',
     arcade: { debug: false },
   },
-  scene: [BootScene, TitleScene, WorldScene],
+  scene: [BootScene, TitleScene, WorldScene, RedBookScene],
   scale: {
     mode: Phaser.Scale.FIT,
     // The page centres the canvas with flexbox; on a portrait phone it

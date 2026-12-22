@@ -11,13 +11,57 @@ const travelZones = new Set([
   'tomclearing',
   'downs',
 ]);
+// Lighten or darken a coat colour without leaving its own hue.
+const tone = (c, k) =>
+  [16, 8, 0].reduce((out, n) => out | (Math.min(255, Math.round(((c >> n) & 255) * k)) << n), 0);
+/** A stout, shaggy pony facing right, laden; origin at the middle of its feet. */
 export function makePony(s, x, y, color) {
+  const lit = tone(color, 1.28),
+    dim = tone(color, 0.74),
+    dark = tone(color, 0.42),
+    mane = tone(color, 0.5);
   const body = s.add.graphics();
-  body.fillStyle(color).fillRect(-10, -9, 21, 9).fillRect(8, -17, 6, 13);
-  body.fillStyle(0xb8a478).fillRect(-4, -10, 11, 6);
-  body.fillStyle(0x302c24).fillRect(9, -20, 2, 4).fillRect(13, -20, 2, 4).fillRect(-13, -8, 3, 10);
-  body.fillStyle(0xd5caaa).fillRect(12, -15, 1, 1);
-  const legs = [-7, 7].map((x) => s.add.rectangle(x, 3, 3, 7, 0x302c24));
+  const r = (px, py, w, h, c) => body.fillStyle(c).fillRect(px, py, w, h);
+  // Tail, barrel and quarters.
+  r(-14, -9, 3, 3, mane);
+  r(-15, -7, 3, 9, mane);
+  r(-14, -7, 1, 7, tone(color, 0.7));
+  r(-11, -11, 21, 12, dark);
+  r(-12, -9, 23, 8, dark);
+  r(-11, -10, 21, 9, color);
+  r(-10, -10, 18, 2, lit);
+  r(-10, -3, 19, 3, dim);
+  // Arched neck, long head, a pale muzzle and a forelock.
+  r(6, -17, 6, 12, dark);
+  r(7, -16, 5, 11, color);
+  r(9, -20, 8, 8, dark);
+  r(10, -19, 6, 6, color);
+  r(10, -19, 5, 1, lit);
+  r(15, -16, 4, 5, dark);
+  r(15, -16, 3, 4, tone(color, 1.5));
+  r(17, -14, 1, 1, dark);
+  r(13, -17, 1, 1, 0x17130e);
+  r(9, -22, 2, 3, dark);
+  r(12, -22, 2, 3, dim);
+  r(5, -18, 4, 9, mane);
+  r(8, -20, 2, 3, mane);
+  r(11, -20, 2, 2, mane);
+  // Bridle, blanket and a pair of packs roped across the back.
+  r(14, -18, 1, 5, 0x3b2a1c);
+  r(-6, -12, 11, 9, 0x6d4a34);
+  r(-6, -12, 11, 1, 0xa8794f);
+  r(-5, -14, 9, 4, 0xb8a478);
+  r(-5, -14, 9, 1, 0xd8c79c);
+  r(-5, -9, 4, 6, 0xa08a60);
+  r(1, -9, 4, 6, 0xa08a60);
+  r(-5, -9, 4, 1, 0xcbb888);
+  r(1, -9, 4, 1, 0xcbb888);
+  r(-1, -14, 1, 10, 0x4a3826);
+  // The far pair of legs is darker; all four run up inside the barrel, so a
+  // lifted hoof never shows daylight between leg and body.
+  const legs = [-9, 8, -6, 5].map((lx, i) =>
+    s.add.rectangle(lx, 3, 3, 10, i < 2 ? dim : dark).setOrigin(0.5, 0.65),
+  );
   const p = s.add.container(x, y, [...legs, body]).setDepth(y);
   p.setData({ body, legs, route: [], clock: 0, phase: 0, target: null, heading: 1 });
   return p;
@@ -95,7 +139,7 @@ export function updatePonies(s, delta) {
     const dx = dest.x - p.x,
       dy = dest.y - p.y,
       d = Math.hypot(dx, dy),
-      step = Math.min(d, (82 * dt) / 1000);
+      step = Math.min(d, (82 * (s.pace ?? 1) * dt) / 1000);
     if (d < 0.5) {
       route.shift();
       if (!route.length) p.setData('entering', false);

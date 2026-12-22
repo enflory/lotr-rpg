@@ -111,9 +111,11 @@ test('the ride to the Ford moves every rider smoothly, with nobody on blocked gr
     const s = window.__game.scene.getScene('WorldScene');
     const motion = (window.__ride = { maxSpeed: 0, backwards: 0, frames: 0, chase: 0 });
     let last, at;
-    const sample = () => {
-      if (s.zoneKey !== 'bruinen' || !s.sys.isActive()) return;
-      const now = performance.now();
+    // Read straight after the tweens have moved, on the clock they move by.
+    // From a callback of its own, a late frame's distance was sometimes divided
+    // by the short frame after it, and looked like a leap.
+    s.events.on('postupdate', () => {
+      const now = Date.now();
       const steed = s.road.steed;
       if (s.dialogKey === 'road_ford' && s.dialogIndex >= 4 && steed.visible) {
         if (last !== undefined && now > at) {
@@ -128,9 +130,7 @@ test('the ride to the Ford moves every rider smoothly, with nobody on blocked gr
         last = steed.x;
         at = now;
       }
-      requestAnimationFrame(sample);
-    };
-    requestAnimationFrame(sample);
+    });
   });
   await act(page, 'road_ford');
   await flag(page, 'chapter5Complete');

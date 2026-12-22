@@ -34,7 +34,7 @@ export const greendragon = {
   },
   npcs: [
     // Both are over at the Party Field during the prologue
-    { key: 'rosie', x: 9, y: 4, dir: 'down', when: (f) => f.prologueDone },  // serving at the bar's end
+    { key: 'landlord', x: 9, y: 4, dir: 'down', when: (f) => f.prologueDone },  // serving at the bar's end
     { key: 'ted',   x: 7, y: 6, dir: 'right', when: (f) => f.prologueDone }, // holding forth from the settle
     { key: 'noakes',  x: 12, y: 8, dir: 'left',  when: (f) => f.prologueDone },
     { key: 'twofoot', x: 14, y: 8, dir: 'right', when: (f) => f.prologueDone },

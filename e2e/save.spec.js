@@ -114,7 +114,7 @@ test('a pre-departure v1 save gets Gandalf’s farewell and saves him gone', asy
   await press(page, ' ');
   expect(
     await page.evaluate(() => window.__game.scene.getScene('WorldScene').dialogLines.join(' ')),
-  ).toMatch(/Bree/);
+  ).toMatch(/Rivendell/);
   await expect
     .poll(
       async () => {

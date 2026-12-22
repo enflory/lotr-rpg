@@ -4,6 +4,7 @@
 import { T } from '../tileTypes.js';
 import { partyEventUpdate, partyZoneCreate } from '../../events/partyEvent.js';
 import { gandalfEventUpdate } from '../../events/gandalfEvent.js';
+import { shadowUpdate } from '../../events/shadowEvent.js';
 import { extendMap, stamp } from './mapUtils.js';
 
 // Shorthand
@@ -222,7 +223,7 @@ function dressTheFields(map) {
   for (const y of [14, 16, 18]) for (let x = 39; x <= 46; x++) if (map[y][x] === G) map[y][x] = T.HAY;
   for (const [x, y] of [[40, 15], [43, 15], [45, 13], [41, 17], [46, 17]]) map[y][x] = T.STOOK;
 
-  // A waymark where the East Road leaves the village.
+  // A waymark where the Stock road leaves the village.
   map[18][44] = T.MILESTONE;
   map[21][31] = T.BENCH;
 }
@@ -338,7 +339,7 @@ export const shire = {
     { key: 'noakes',  x: 41, y: 24, dir: 'right', when: (f) => !f.prologueDone },
     { key: 'twofoot', x: 45, y: 24, dir: 'left',  when: (f) => !f.prologueDone },
     // Seventeen years later
-    { key: 'gandalf', x: 19, y: 8, dir: 'down',  when: (f) => f.prologueDone && !f.gandalfGone },
+    { key: 'gandalf', x: 19, y: 8, dir: 'down',  when: (f) => f.prologueDone && !f.gandalfGone && !f.gandalfInside },
     { key: 'sam',     x: 13, y: 5, dir: 'down',  when: (f) => f.prologueDone && !f.samJoined },
     { key: 'gaffer',  x: 10, y: 15, dir: 'right', when: (f) => f.prologueDone },
     { key: 'lobelia', x: 10, y: 19, dir: 'right', when: (f) => f.prologueDone },
@@ -353,6 +354,7 @@ export const shire = {
     { key: 'lotho',  x: 11, y: 20, dir: 'up',   when: (f) => f.prologueDone },
     { key: 'rumble', x: 13, y: 16, dir: 'right', when: (f) => f.prologueDone },
     { key: 'cotton', x: 31, y: 41, dir: 'up',   when: (f) => f.prologueDone },
+    { key: 'rosie',  x: 28, y: 41, dir: 'left', when: (f) => f.prologueDone },
   ],
   doors: [
     { x: 20, y: 4, zone: 'bagend', entry: 'default' },       // Bag End
@@ -372,6 +374,13 @@ export const shire = {
   interactions: [
     { x: 20, y: 2, label: 'Look out over Hobbiton', dialogue: 'examine_hilltop' },
     { x: 16, y: 6, label: "Sam's garden", dialogue: 'examine_garden' },
+    {
+      x: 21,
+      y: 18,
+      label: 'Listen',
+      dialogue: 'examine_voice',
+      when: (f) => !!f.samJoined && !f.escapedRider,
+    },
     { x: 10, y: 12, label: 'Bagshot Row', dialogue: 'examine_bagshotrow' },
     { x: 1, y: 22, label: 'The Party Tree', dialogue: 'examine_partytree' },
     { x: 5, y: 31, label: 'The fire-pit', dialogue: 'examine_firepit' },
@@ -382,11 +391,11 @@ export const shire = {
     { x: 2, y: 38, label: 'The mill wheel', dialogue: 'examine_millwheel' },
   ],
   pickups: [
-    { id: 'shire_mathom_1', x: 5, y: 30, item: 'mathom' },
-    { id: 'shire_mathom_2', x: 36, y: 31, item: 'mathom' },
-    { id: 'shire_mathom_3', x: 37, y: 4, item: 'mathom' }, // deep in the corn
-    { id: 'shire_mathom_4', x: 10, y: 41, item: 'mathom' },
-    { id: 'shire_mathom_5', x: 45, y: 21, item: 'mathom' },
+    { id: 'shire_mathom_1', x: 5, y: 30, item: 'mathom', onCollect: 'gift_umbrella', when: (f) => f.prologueDone },
+    { id: 'shire_mathom_2', x: 36, y: 31, item: 'mathom', onCollect: 'gift_basket', when: (f) => f.prologueDone },
+    { id: 'shire_mathom_3', x: 37, y: 4, item: 'mathom', onCollect: 'gift_pen', when: (f) => f.prologueDone }, // deep in the corn
+    { id: 'shire_mathom_4', x: 10, y: 41, item: 'mathom', onCollect: 'gift_mirror', when: (f) => f.prologueDone },
+    { id: 'shire_mathom_5', x: 45, y: 21, item: 'mathom', onCollect: 'gift_bookcase', when: (f) => f.prologueDone },
     {
       id: 'party_crate_1',
       x: 2,
@@ -425,5 +434,6 @@ export const shire = {
   onUpdate: (scene, delta) => {
     partyEventUpdate(scene, delta);
     gandalfEventUpdate(scene);
+    shadowUpdate(scene); // once he asks to come in, the talk moves to the fire
   },
 };

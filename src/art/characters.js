@@ -411,6 +411,7 @@ const WIZARD = { down: GD_DOWN, left: GD_LEFT, right: GD_RIGHT, up: GD_UP };
 const FOX = { down: FOX_DOWN, left: FOX_LEFT, right: FOX_RIGHT, up: FOX_UP };
 const ELF = { down: EL_DOWN, left: EL_LEFT, right: EL_RIGHT, up: EL_UP };
 
+/** @type {Record<string, any>} */
 export const CHAR_DEFS = {
   ...BREE_CHARACTERS,
   frodo: {
@@ -518,6 +519,19 @@ export const CHAR_DEFS = {
       C: '#f0e8d0', c: '#d0c4a8',
       V: '#a05838', v: '#c07048', G: '#7a4028',
       B: '#2e4868', b: '#e0d0b0',
+    },
+    feet: ['#d8b080', '#b89060'],
+  },
+
+  landlord: {
+    maps: MALE,
+    pal: {
+      o: OUTLINE, ...HOBBIT_SKIN,
+      H: '#6e6458', h: '#948878', l: '#b8ac9a',
+      C: '#f2ead6', c: '#cfc4aa',
+      V: '#e4dcc4', v: '#f6f0de', G: '#b8ac90',
+      B: '#4a3424', b: '#c8a050',
+      P: '#5c3a24', p: '#3e2618',
     },
     feet: ['#d8b080', '#b89060'],
   },

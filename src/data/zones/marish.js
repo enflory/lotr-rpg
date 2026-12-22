@@ -39,7 +39,6 @@ export const PIER_X = RIVER_X; // 46
 export const LANE_ROW = LANE_Y[RIVER_X - 1]; // 15
 export const RAFT_X = RIVER_X + 1; // 47
 export const BANK_LAND_X = BANK_X; // 52
-export const RIDER_START_X = RIVER_X - 18; // 28
 
 function generateMap() {
   const rnd = lcg(0xba9);
@@ -271,6 +270,7 @@ export const marish = {
     { key: 'wolf', x: 38, y: 18, dir: 'up', when: (f) => f.dogsAsked && !f.dogWolf },
   ],
   doors: [],
+  waymarks: [{ x: RAFT_X, y: LANE_ROW, when: (f) => f.merryMet && !f.crossedFerry }],
   signs: [
     { x: 45, y: 14, dialogue: 'sign_ferry' },
     { x: 53, y: 14, dialogue: 'sign_buckland' },

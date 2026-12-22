@@ -1,5 +1,5 @@
 // The Marish set-piece machine: the hand-off from Maggot's waggon ride and
-// the Brandywine raft crossing with the Rider on the bank. Driven through a
+// the Brandywine raft crossing with something searching on the bank. Driven through a
 // fake Phaser scene.
 
 import { describe, it, expect, beforeEach } from 'vitest';
@@ -80,10 +80,29 @@ function makeScene() {
         scene.images.push(img);
         return img;
       },
-      sprite: (x, y, tex) => {
-        const spr = makeSprite(tex, x, y);
-        scene.sprites.push(spr);
-        return spr;
+      graphics: () => {
+        const g = {
+          ...makeSprite('bundle'),
+          alpha: 0,
+          setAlpha(a) {
+            this.alpha = a;
+            return this;
+          },
+          fillStyle() {
+            return this;
+          },
+          fillEllipse() {
+            return this;
+          },
+          fillRect() {
+            return this;
+          },
+          destroy() {
+            this.destroyed = true;
+          },
+        };
+        scene.sprites.push(g);
+        return g;
       },
     },
     cameras: {
@@ -195,15 +214,25 @@ describe('the ferry crossing', () => {
     expect(rightmost).toBeLessThan(BANK_LAND_X * TILE_SIZE);
   });
 
-  it('summons the Rider midstream and halts him at the bank', () => {
+  it('shows a dark bundle searching the stage behind, and no galloping Rider', () => {
     const scene = boardedScene();
     ferryEventUpdate(scene, 16); // board
-    ferryEventUpdate(scene, 2600); // p ≈ 0.43 → rider spawns
-    expect(scene.sprites.length).toBe(1);
-    ferryEventUpdate(scene, 1500); // rider gallops to the water's edge
-    expect(scene.ferryEvent.riderHalted).toBe(true);
-    expect(scene.sprites[0].anims.paused).toBe(true);
-    expect(scene.cameras.main.flashes.length).toBe(1);
+    ferryEventUpdate(scene, 3300); // p = 0.55
+    expect(scene.sprites).toHaveLength(1);
+    const bundle = scene.sprites[0];
+    expect(bundle.alpha).toBe(1);
+    expect(scene.banners.join(' ')).toMatch(/dark bundle/);
+    // It creeps: it never leaves the bank, and never moves at a run.
+    let last = bundle.x;
+    for (let n = 0; n < 60; n++) {
+      ferryEventUpdate(scene, 40);
+      expect(bundle.x).toBeLessThan(PIER_X * TILE_SIZE);
+      expect(Math.abs(bundle.x - last)).toBeLessThan(6);
+      last = bundle.x;
+    }
+    expect(scene.cameras.main.flashes).toHaveLength(0);
+    ferryEventUpdate(scene, 2500);
+    expect(bundle.destroyed).toBe(true);
   });
 
   it('lands on the Buckland shore and points toward Crickhollow', () => {

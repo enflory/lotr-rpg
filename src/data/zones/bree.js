@@ -1,5 +1,5 @@
 import { T } from '../tileTypes.js';
-import { field, trail } from './journeyMap.js';
+import { field, trail, smoothNoise } from './journeyMap.js';
 import { isBreeBeat } from '../../state/breeProgress.js';
 import { breeCreate, breeUpdate, breeDialogue } from '../../events/breeEvent.js';
 
@@ -21,9 +21,19 @@ const room = (w, h) => {
   return m;
 };
 const hooks = { onCreate: breeCreate, onUpdate: breeUpdate, onDialogueLine: breeDialogue };
+// Furniture against the walls. interiorDressing.js draws what stands on each.
+const furnish = (m, tiles) => {
+  for (const [x, y] of tiles) m[y][x] = T.PROP;
+};
 const quietNight = (f) => f.breeRingSlip && !f.breeMorning;
 
 const gate = field(28, 22, T.DOWN_GRASS, T.HEDGE);
+// Thorn and ash along the old Greenway, which crosses the Road in the west.
+for (const [x, y] of [[2, 3], [5, 5], [3, 9], [12, 4], [13, 8], [11, 18], [3, 18], [6, 19], [13, 19], [22, 3], [25, 7], [23, 19]])
+  gate[y][x] = (x + y) % 2 ? T.TREE : T.TREE2;
+rect(gate, 21, 9, 5, 1, T.HEDGEROW);
+rect(gate, 21, 18, 4, 1, T.HEDGEROW);
+trail(gate, [[8, 1], [8, 20]], 0, T.PATH);
 rect(gate, 18, 1, 2, 20, T.HEDGE);
 rect(gate, 16, 1, 1, 20, T.DITCH);
 trail(
@@ -73,6 +83,10 @@ export const BREE_BUILDINGS = [
   { x: 25, y: 22, w: 6, h: 4, floors: 1 },
 ];
 const town = field(48, 32, T.DOWN_GRASS, T.HEDGE);
+// The skirts of Bree-hill, with hobbit-holes dug into them.
+rect(town, 1, 1, 46, 2, T.DOWN_SLOPE);
+rect(town, 11, 3, 2, 1, T.DOWN_SLOPE);
+rect(town, 43, 3, 4, 1, T.DOWN_SLOPE);
 trail(
   town,
   [
@@ -118,6 +132,13 @@ for (const [x, y] of [
 ])
   town[y][x] = T.TREE2;
 town[24][19] = T.WELL;
+// Kitchen gardens behind clipped hedges, and a paddock rail by the stable.
+for (const [x, y, w] of [[4, 12, 3], [9, 12, 3], [34, 13, 4], [40, 13, 4], [16, 13, 5], [27, 13, 5]])
+  rect(town, x, y, w, 1, T.HEDGEROW);
+for (const [x, y, w, h] of [[4, 13, 2, 2], [10, 13, 2, 2], [41, 14, 3, 1]]) rect(town, x, y, w, h, T.GARDEN);
+rect(town, 16, 21, 5, 1, T.FENCE);
+rect(town, 42, 23, 4, 1, T.HEDGEROW);
+for (const [x, y] of [[33, 14], [12, 20], [21, 28], [45, 12], [2, 13], [45, 21]]) town[y][x] = T.TREE;
 
 // Door approaches follow the south-facing facades, going around the houses.
 for (const points of [
@@ -181,6 +202,7 @@ for (const [x, y] of [
   common[y - 1][x] = T.SETTLE;
 }
 for (const x of [5, 23]) common[1][x] = T.WINDOW_I;
+furnish(common, [[1, 2], [2, 2], [9, 2], [10, 2], [27, 2], [28, 2], [28, 3], [17, 3], [28, 11], [28, 12], [1, 12], [1, 13], [2, 21], [5, 21], [22, 21], [27, 21], [28, 21]]);
 common[22][15] = T.FLOOR;
 common[18][29] = T.FLOOR;
 
@@ -228,6 +250,7 @@ parlour[1][14] = T.WINDOW_I;
 rect(parlour, 8, 2, 3, 1, T.FIREPLACE);
 rect(parlour, 5, 7, 3, 1, T.TABLE);
 parlour[4][13] = T.SETTLE;
+furnish(parlour, [[1, 2], [2, 2], [16, 2], [11, 2], [16, 6], [1, 6], [5, 13], [10, 13], [16, 13]]);
 parlour[12][0] = T.FLOOR;
 parlour[12][17] = T.FLOOR;
 
@@ -268,6 +291,7 @@ for (const x of [5, 10, 15, 20]) {
   beds[1][x] = T.WINDOW_I;
   beds[5][x] = T.BED;
 }
+furnish(beds, [[7, 4], [12, 4], [17, 4], [22, 4], [1, 2], [2, 2], [24, 2], [23, 2], [24, 8], [24, 14], [6, 16], [11, 16], [14, 16], [19, 16], [24, 16]]);
 beds[13][0] = T.FLOOR;
 
 /** @type {import('../types.js').Zone} */
@@ -301,6 +325,13 @@ trail(
   1,
   T.PATH,
 );
+// The eaves of the Chetwood close in on the Road as it leaves the last house.
+for (let y = 1; y < 21; y++)
+  for (let x = 1; x < 39; x++) {
+    const wild = smoothNoise(x + 3, y + 60, 3) + x / 90 + Math.abs(y - 12) / 60;
+    if (beyond[y][x] === T.DOWN_GRASS && wild > 0.98 && !(x < 18 && y < 13))
+      beyond[y][x] = (x * 7 + y * 3) % 5 < 3 ? T.TREE2 : T.TREE;
+  }
 // The road on toward Midgewater, once the hobbits have left Bree for good.
 rect(beyond, 38, 10, 2, 3, T.PATH);
 rect(beyond, 7, 8, 8, 1, T.HEDGEROW);

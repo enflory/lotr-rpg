@@ -195,6 +195,11 @@ describe('signs and NPCs', () => {
   // which is how the Party Tree came to swallow Bilbo's own birthday party.
   const INTERACT_DIST = 20; // WorldScene
   const EXAMINE_DIST = 25;
+  // The envelope on the mantel cannot be read while Gandalf stands beside it.
+  const together = (npc, p) =>
+    [{}, { prologueDone: true }, { gandalfInside: true }, { samJoined: true }].some(
+      (f) => (!npc.when || npc.when(f)) && (!p.when || p.when(f)),
+    );
   it('never lets an examine point steal a conversation in Chapter 1', () => {
     for (const key of ['shire', 'bagend', 'greendragon', 'woodyend', 'marish']) {
       const zone = ZONES[key];
@@ -219,6 +224,7 @@ describe('signs and NPCs', () => {
         // on the ground behind them.
         for (const spot of spots) {
           for (const p of points) {
+            if (!together(npc, p)) continue;
             const gap = Math.hypot(spot.px - (p.x * 16 + 8), spot.py - p.y * 16);
             expect(
               gap,
@@ -380,6 +386,7 @@ describe('the Party Field (western Shire)', () => {
       'gandalf',
       'lobelia',
       'lotho',
+      'rosie',
       'rumble',
       'sam',
       'sandyman',
@@ -392,6 +399,7 @@ describe('the Party Field (western Shire)', () => {
       'gandalf',
       'lobelia',
       'lotho',
+      'rosie',
       'rumble',
       'sandyman',
     ]);

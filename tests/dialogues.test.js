@@ -36,17 +36,29 @@ describe('resolveDialogue staging', () => {
     }
   });
 
-  // The Ring, the errand and the farewell are one conversation: a player who
-  // walks away after "fetch him" must not be able to miss the wizard leaving.
-  it('gandalf reveals the Ring, sends Frodo for Sam, and takes his leave at once', () => {
-    const dlg = resolveDialogue('gandalf', { prologueDone: true });
+  // The Ring, the errand and the farewell are one conversation by the parlour
+  // fire: a player who hears about the Ring must not be able to miss him leaving.
+  it('gandalf asks Frodo in, and says the rest behind closed shutters', () => {
+    const porch = resolveDialogue('gandalf', { prologueDone: true });
+    expect(porch.set).toBe('gandalfInside');
+    expect(porch.lines.join(' ')).not.toMatch(/One Ring/);
+
+    const dlg = resolveDialogue('shadow_past', { gandalfInside: true });
     expect(dlg.set).toEqual(['metGandalf', 'gandalfLeft']);
     expect(dlg.objective).toMatch(/Sam/);
-    const said = dlg.lines.join(' ');
+    const said = dlg.lines.join(' ').replace(/\n/g, ' ');
     expect(said).toMatch(/One Ring/);
-    expect(said).toMatch(/fetch him/i);
-    expect(said).toMatch(/Woody End/);
-    expect(said).toMatch(/Bree/);
+    expect(said).toMatch(/Do not tempt me/);
+    expect(said).toMatch(/Underhill/);
+    expect(said).toMatch(/Rivendell/);
+    // He says he will be back to see Frodo off. He is not.
+    expect(said).toMatch(/see you off/);
+  });
+
+  it('lets an older save that heard the Ring on the doorstep have its farewell there', () => {
+    const dlg = resolveDialogue('gandalf', { prologueDone: true, metGandalf: true });
+    expect(dlg.set).toBe('gandalfLeft');
+    expect(dlg.lines.join(' ')).toMatch(/Rivendell/);
   });
 
   it('has nothing more to say once he has gone', () => {
@@ -67,7 +79,7 @@ describe('resolveDialogue staging', () => {
     const joining = resolveDialogue('sam', { metGandalf: true });
     expect(joining.join).toBe('sam');
     expect(joining.set).toBe('samJoined');
-    expect(joining.objective).toMatch(/East Road/);
+    expect(joining.objective).toMatch(/Stock road/);
 
     const joined = resolveDialogue('sam', { metGandalf: true, samJoined: true });
     expect(joined.join).toBeUndefined();
@@ -100,7 +112,7 @@ describe('resolveDialogue staging', () => {
 
     // Once found, the desk reverts to its plain description.
     const after = resolveDialogue('examine_desk', { foundSpoons: true });
-    expect(after.lines.join(' ')).toMatch(/ink is long dry/i);
+    expect(after.lines.join(' ')).toMatch(/ink-stains/i);
     expect(after.lines.join(' ')).not.toMatch(/spoons/i);
   });
 

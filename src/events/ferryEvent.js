@@ -1,6 +1,7 @@
 // The Marish set pieces: Farmer Maggot's waggon ride to the ferry
-// landing, and the raft crossing of the Brandywine — with a Black
-// Rider halting on the bank behind, as in the book.
+// landing, and the raft crossing of the Brandywine. On the bank behind,
+// under the far lamps, something like a dark bundle creeps to and fro,
+// stoops to the ground, and crawls back into the gloom, as in the book.
 //
 // The raft is moored beside the pier from the moment the zone builds
 // (ferryZoneCreate); the crossing machine floats it over. Phases:
@@ -10,12 +11,30 @@
 import { T, TILE_SIZE } from '../data/tileTypes.js';
 import { hasFlag, setFlag, setObjective } from '../state/GameState.js';
 import { sfx } from '../audio/sound.js';
-import { PIER_X, LANE_ROW, RAFT_X, BANK_LAND_X, RIDER_START_X } from '../data/zones/marish.js';
+import { PIER_X, LANE_ROW, RAFT_X, BANK_LAND_X } from '../data/zones/marish.js';
+import { drawBundle } from '../art/marishNight.js';
 
 const CROSS_MS = 6000;
 const CROSS_PX = 3 * TILE_SIZE; // raft travel — it stops in the shallows,
 // never overlapping the grass bank (the deck art has water edges)
-const RIDER_SPEED = 96; // px/sec, hard gallop down the lane
+// The bundle's search along the stage, as [share of the crossing, tiles from the
+// pier]. It is never quick, and it is gone before the raft touches Buckland.
+const SEARCH = [
+  [0.34, -7],
+  [0.46, -4],
+  [0.54, -4],
+  [0.66, -1.5],
+  [0.74, -2.5],
+  [0.82, -1.5],
+  [0.97, -6],
+];
+const searchAt = (p) => {
+  const n = SEARCH.findIndex(([at]) => at > p);
+  if (n <= 0) return SEARCH[n === 0 ? 0 : SEARCH.length - 1][1];
+  const [a, x0] = SEARCH[n - 1],
+    [b, x1] = SEARCH[n];
+  return x0 + ((x1 - x0) * (p - a)) / (b - a);
+};
 
 // zone.onCreate — moor the raft: west of the river before the
 // crossing, in the eastern shallows after it.
@@ -44,8 +63,8 @@ export function ferryEventUpdate(scene, delta) {
       phase: 'idle',
       crossT: 0,
       crew: [],
-      rider: null,
-      riderHalted: false,
+      bundle: null,
+      seen: false,
     };
   }
 
@@ -99,29 +118,27 @@ export function ferryEventUpdate(scene, delta) {
       if (sprite.setDepth) sprite.setDepth(sprite.y);
     }
 
-    // Midstream, hoofbeats: a Rider sweeps down to the landing and
-    // halts at the water's edge
-    if (!ev.rider && p > 0.35) {
-      ev.rider = scene.add.sprite(RIDER_START_X * TILE_SIZE, LANE_ROW * TILE_SIZE + 8, 'rider');
-      ev.rider.play('rider-gallop');
-      ev.rider.setDepth(ev.rider.y + 8);
-      sfx.sting();
-    }
-    if (ev.rider && !ev.riderHalted) {
-      const stopX = (PIER_X - 1) * TILE_SIZE + 4;
-      ev.rider.x += (RIDER_SPEED * delta) / 1000;
-      if (ev.rider.x >= stopX) {
-        ev.rider.x = stopX;
-        ev.riderHalted = true;
-        ev.rider.anims.pause();
-        scene.cameras.main.flash(300, 120, 0, 0);
-        scene.showBanner("A dark figure halts at\nthe water's edge...");
+    // Midstream, and the far stage is still in sight under its lamps.
+    if (!ev.bundle && p > SEARCH[0][0]) ev.bundle = drawBundle(scene);
+    if (ev.bundle) {
+      const x = (PIER_X + searchAt(p)) * TILE_SIZE;
+      // It goes by little hitches, nose to the ground.
+      const hitch = Math.sin(ev.crossT / 90) > 0.2 ? 1 : 0;
+      ev.bundle.setPosition(Math.round(x), LANE_ROW * TILE_SIZE + 10 - hitch);
+      ev.bundle.setAlpha(Math.max(0, Math.min(1, (p - 0.34) * 9, (0.97 - p) * 9)));
+      if (!ev.seen && p > 0.5) {
+        ev.seen = true;
+        sfx.sniff();
+        scene.showBanner(
+          'On the bank you left, under\nthe lamps, a dark bundle\ncreeps about, searching...',
+        );
       }
     }
 
     if (p >= 1) {
       // ── the Buckland shore ───────────────────────────
       ev.phase = 'done';
+      ev.bundle?.destroy();
       scene.player.setPosition(BANK_LAND_X * TILE_SIZE + 8, LANE_ROW * TILE_SIZE + 8);
       scene.player.body.enable = true;
       scene.snapFollower();

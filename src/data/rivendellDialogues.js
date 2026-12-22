@@ -1,3 +1,4 @@
+import { carrySpeech } from './speakers.js';
 import { RIVENDELL_BEATS, DONE, isRvBeat, councilNow } from '../state/rivendellProgress.js';
 
 // Original paraphrases: Fellowship Book I ch. 12 and Book II ch. 1–3. No film
@@ -60,11 +61,11 @@ function pagesOf(key, items) {
   for (const item of items) {
     const [id, text] = Array.isArray(item) ? item : [null, item];
     if (id) PAGE[key][id] = lines.length;
-    lines.push(...fit(text));
+    lines.push(...carrySpeech(fit(text)));
   }
   return lines;
 }
-const pages = (...texts) => texts.flatMap(fit);
+const pages = (...texts) => texts.flatMap((text) => carrySpeech(fit(text)));
 
 /** @type {Record<string, [string, string[]]>} */
 const scenes = {
@@ -73,21 +74,18 @@ const scenes = {
     pagesOf('rv_flood', [
       [
         'turn',
-        'On the far bank Frodo turns. The Nine sit their horses at the water’s edge, black and still.',
+        'On the far bank Frodo turns. Asfaloth trembles under him. The Nine sit their horses at the water’s edge, black and still.',
       ],
-      [
-        'enter',
-        'The foremost spurs his horse into the stream. Frodo cannot move, and the Ring tugs at him to go back.',
-      ],
-      'Frodo cries out that they must turn back to Mordor and follow him no more. His voice is thin in his own ears.',
-      'The Riders halt a moment, then laugh. THE RIDER: Come back! Come back to Mordor! We will take you there!',
+      'The Riders’ will is on Frodo, bidding him come back, and he can scarcely stir. FRODO: Go back! Go home to Mordor, and leave me be! It comes out thin and high, hardly a voice at all.',
+      'They halt. But he is not Tom Bombadil, and they do not obey him. They laugh, and it is a cruel sound, and they bid him come away with them.',
+      ['enter', 'Then the foremost spurs his horse into the stream.'],
       [
         'sword',
-        'FRODO: I will not! You shall have neither the Ring nor me! His sword is in his hand before he knows it.',
+        'FRODO: By Elbereth, and by Luthien! You shall not have it, nor me either! With his last strength he reaches for his sword.',
       ],
       [
         'ride',
-        'The three nearest ride on into the Ford. The foremost mocks him and lifts a hand to take what he came for.',
+        'The leader stands in his stirrups and lifts his hand. Frodo’s tongue fails him. His sword snaps, and drops from his shaking fingers.',
       ],
       [
         'roar',
@@ -112,23 +110,23 @@ const scenes = {
       ],
       [
         'sit',
-        'FRODO: Where am I? And what is the time? GANDALF: You are in the house of Elrond. It is mid-morning, the twenty-fourth of October, if you must know.',
+        'FRODO: What place is this? Is it morning? GANDALF: It is, and half gone. You are in Elrond’s house, and today is the twenty-fourth of October.',
       ],
-      'FRODO: Gandalf! Why did you not come to Bree? GANDALF: I was delayed, and it nearly cost us all. I will tell it in due time.',
+      'FRODO: Gandalf! You never came to see us off. GANDALF: I was held captive. You shall hear it all tomorrow, and not before.',
       'GANDALF: You have lain here for days. A splinter of the Riders’ blade worked toward your heart. Elrond drew it out.',
       [
         'gandalf',
         'GANDALF: A little longer and you would have become a wraith like them, and a servant of the Dark Lord.',
       ],
-      'FRODO: And the Riders? The water? GANDALF: The river here answers to Elrond. It rose at his word, and I added the stones, I confess.',
-      'GANDALF: The Riders have lost their horses, and the Nine are scattered. They will be no danger for a while.',
+      'FRODO: And the water? GANDALF: That was Elrond’s doing. But you may have noticed white horses in it, with shining riders. Those were mine.',
+      'Gandalf looks at him closely. A faint clearness hangs about him, most of all about the left hand. What will come of it even the wizard cannot say. A kind of lamp, perhaps, for those able to see it.',
       [
         'sam',
-        'The door opens and Sam comes in. SAM: Mr. Frodo! You’re awake at last! I sat by you till they sent me off to bed.',
+        'Sam runs in and strokes Frodo’s left hand, and goes red. SAM: Why, it’s warm! Your hand, I mean, sir. Night after night it was like holding a stone.',
       ],
       [
         'rest',
-        'FRODO: Dear Sam. GANDALF: Rest, both of you. There is a feast tonight, and many to meet. Someone has been asking after you.',
+        'FRODO: Dear Sam. GANDALF: Rest, both of you. There is a feast tonight, and you are to be the guest of it. PIPPIN, outside: Make way for the Lord of the Ring! GANDALF: Hush! He is not Frodo.',
       ],
     ]),
   ],
@@ -143,28 +141,24 @@ const scenes = {
         'welcome',
         'ELROND: Welcome to my house, Frodo. You have borne a great deal, and we are glad to see you at table.',
       ],
+      'On either side of Elrond sit Gandalf and Glorfindel, his golden hair shining. Frodo had seen a rider on the road. Here he sees one of the mighty.',
       [
         'arwen',
-        'At his side sits Arwen, his daughter. Young she looks and yet not young, with the light of stars in her grey eyes.',
+        'Midway down the board, beneath a canopy, sits a lady: Arwen, Elrond’s daughter, dark-haired and grey-eyed. She looks young, until she looks at you.',
       ],
       [
         'gloin',
-        'Beside Frodo sits a Dwarf in white and silver. GLOIN: Gloin son of Groin, at your service. FRODO: Frodo Baggins, at yours.',
+        'Beside Frodo sits a Dwarf in white, with a silver belt. GLOIN: Gloin at your service. FRODO: Frodo Baggins, at yours and your family’s.',
       ],
-      'GLOIN: I knew your uncle in his adventuring days. The Mountain prospers, and Dale is rebuilt. He is well remembered at Dain’s hall.',
+      'GLOIN: I went with your uncle to the Mountain. We have fountains there now, and Dale is rebuilt. As for Bombur, it takes six young dwarves to lift him to table!',
+      'FRODO: And Balin, and Ori, and Oin? The smile goes out of Gloin’s face. GLOIN: We have no news of them. But this is a feast. Ask me about Dale again!',
       [
         'strider',
-        'Among the lords sits Strider, so changed in his fine raiment that Frodo scarcely knows him.',
+        'Sam had wanted to wait on his master, and was told he was a guest tonight. Of Strider there is no sign at any table.',
       ],
-      [
-        'bilbo',
-        'A small voice calls from the bench. BILBO: Frodo, my lad! So you got here at last. I always said you would manage it!',
-      ],
-      'Bilbo is older than Frodo remembers: thin and white-haired, with the same bright eyes. Frodo takes his hand and cannot speak.',
-      'The feast goes late. The Elves sing in the sweet, dim voices of the West, and a weariness lifts from Frodo that he did not know he bore.',
       [
         'end',
-        'GANDALF: Come, Frodo. Bilbo will be in the Hall of Fire by now, and no feast ever ended better than with a song.',
+        'GANDALF: Come along to the next hall. A fire burns there all the year round. And someone is waiting beside it who has asked after you more than once.',
       ],
     ]),
   ],
@@ -175,29 +169,41 @@ const scenes = {
         'fire',
         'The Hall of Fire is quiet. A great fire burns between carven pillars, and only a few lamps are lit.',
       ],
-      'Bilbo is dozing in a corner. He wakes at Frodo’s step. BILBO: Ah, Frodo! Come to hear the song? I have made a new one.',
+      [
+        'elrond',
+        'Elrond goes to a small dark figure on a stool by a pillar, with a cup and some bread beside it. He bids it wake.',
+      ],
+      [
+        'reunion',
+        'It lifts its head, and Frodo knows that face. FRODO: Bilbo! BILBO: There you are, my boy, and all in one piece! I told them you would get here, and I was right.',
+      ],
+      'FRODO: Why were you not at the feast? BILBO: I am never much of a one for feasts these days. I sit and think. I have been making a song.',
+      [
+        'peep',
+        'They talk of the Shire, and of all that had befallen. Then Bilbo leans close. BILBO: Is it on you now? I hear so much about it. Let me have one more look, only a small one.',
+      ],
+      [
+        'shadow',
+        'Frodo draws out the chain, slowly. Something dark seems to come down between them, and it is not Bilbo he sees, but a small, shrivelled, greedy thing with its fingers stretched out.',
+      ],
+      'He could strike it. Then Bilbo sees his face, and rubs his own eyes. BILBO: No. Hide it away, my boy. Now I see what I left you with, and I wish I had not. One never does reach the last page, does one?',
+      [
+        'strider',
+        'Strider stands by them in dark green. BILBO: There you are at last, Dunadan! STRIDER: Elrond’s sons are back, with news I had to hear. Now, which verse is giving you trouble?',
+      ],
       [
         'recite',
-        'He rises and speaks it to the hall: of Earendil the mariner, who sailed beyond the shadows to seek help for the world.',
+        'Then Bilbo stands up and chants it to the hall of Elves: of Earendil the mariner, who sailed beyond the shadows to seek help for the world.',
       ],
       'The verses run on, of a ship, a jewel on a mariner’s brow and a lamp lit in the western heavens. Frodo’s eyes close.',
       [
         'lindir',
-        'LINDIR: A fair song. But which lines are yours, Master Baggins, and which the Dunadan’s? Mortals are hard to tell apart.',
+        'LINDIR: Sing it again! And which lines were the Dunadan’s? To our ears one mortal sounds much like another. BILBO: A Man and a hobbit! Then I think less of your ears than I did.',
       ],
-      'BILBO: Well, the Dunadan had a hand in it, I confess. But sing it again, Lindir, I beg you.',
-      [
-        'peep',
-        'Later, when the hall is quiet, Bilbo leans close. BILBO: Frodo, my lad, might I see it? Only a peep, for old times’ sake.',
-      ],
-      [
-        'shadow',
-        'Frodo draws out the chain. A shadow falls between them, and for a moment Bilbo is a wrinkled creature with hungry, groping hands.',
-      ],
-      'Frodo closes his hand on the Ring and wants to strike. BILBO: I am sorry, dear boy. Sorry you are burdened with it. Do adventures never end? Someone else must carry on the story.',
+      'BILBO: Between ourselves, Frodo, nearly all of it is mine. He would have a green stone in it, and gave no reason. For the rest, he told me that if I dared sing of Elrond’s father at Elrond’s own fire, I must answer for it.',
       [
         'sleep',
-        'Bilbo’s head sinks, and he sleeps by the fire. Gandalf stands in the door. GANDALF: Rest well. Elrond calls a Council in the morning.',
+        'They slip away to talk of small quiet things, until Sam puts his head in. SAM: Excuse me, sirs, but Mr. Frodo was flat on his back this morning, and the Council sits first thing.',
       ],
     ]),
   ],
@@ -214,14 +220,14 @@ const scenes = {
         'gloin',
         'GLOIN: Dain sent me with grave news. A messenger from the Dark Land came to Erebor, offering rings and friendship.',
       ],
-      'GLOIN: He asked only for word of a hobbit named Baggins, and of a small ring. Dain has not yet answered, and fear grows in our halls. He asks for your counsel.',
-      'GLOIN: And Balin went long ago to Moria to reclaim it. No word has come from him since.',
+      'GLOIN: He asked after hobbits. One of them was a thief, he said, and had stolen a little ring, the least of rings. Twice he has come back for an answer. I am sent to warn Bilbo that he is sought.',
+      'GLOIN: And near thirty years ago Balin went to Moria, to win it back. At first the news was good. Then it stopped, and we have heard nothing since.',
       [
         'history',
         'ELROND: The Enemy seeks the One Ring. Hear its tale now, for it is not told in Mordor.',
       ],
       'ELROND: In the Second Age Sauron forged it in the Mountain of Fire. Elves and Men rose against him: the Last Alliance.',
-      'ELROND: I stood on the slopes of Orodruin and saw Gil-galad and Elendil fall. Sauron was overthrown, and Isildur cut the Ring from his hand.',
+      'ELROND: I was there, on the slopes of Orodruin. Gil-galad died, and Elendil, and Sauron was thrown down with them. Then Isildur took the Ring from the Enemy’s hand.',
       'ELROND: Isildur would not destroy it. It betrayed him at the Gladden Fields and was lost in the great river for an age.',
       [
         'boromir',
@@ -241,16 +247,23 @@ const scenes = {
         'aragorn',
         'Aragorn rises and lays a broken blade on the stone. ARAGORN: Here is the Sword that was Broken. I am Isildur’s heir.',
       ],
-      'Boromir looks long at the shards. BOROMIR: Gondor needs the strength of Men in arms more than an old claim. ELROND: His line has kept the borders for years.',
+      'BOROMIR: If that Sword has truly come back out of the shadow, it may help us yet. But is the man who bears it all that he claims?',
+      [
+        'verse',
+        'Bilbo bursts out with a verse he made himself, long ago, about a wanderer who is not lost. ARAGORN: My people guard lands that never heard our name. Now the Sword shall be made again.',
+      ],
       [
         'bilbo',
-        'Bilbo tells, briefly and a little ashamed, how he found the Ring in a goblin-hole in the dark, and how a riddle won it.',
+        'Bilbo tells how he came by the Ring, truly this time, and begs pardon of those who once heard it otherwise. He tells it riddle after riddle, until Elrond has to lift a hand.',
       ],
       [
         'ring',
-        'ELROND: Bring it forth, Frodo. Frodo lays the Ring on the stone. A hush falls. Elrond names it: the Ruling Ring, Isildur’s Bane.',
+        'GANDALF: Bring out the Ring, Frodo! He is loth to show it, and loathes the touch of it. Slowly he draws up the chain and holds it where all may see.',
       ],
-      'Boromir stares at the golden circle as if he would take it. Gandalf’s hand rests, quiet, on the stone beside it.',
+      [
+        'bane',
+        'ELROND: Behold Isildur’s Bane! Boromir leans forward, and something wakes in his look. Frodo’s hand shakes until he may put it away.',
+      ],
       [
         'saruman',
         'GANDALF: I sought the Ring’s tale with Saruman, whom I trusted most. But Saruman has turned. He holds Orthanc, and he too wants the Ring.',
@@ -270,27 +283,31 @@ const scenes = {
         'debate',
         'Long they debate what is to be done. Some would send the Ring over the Sea, some would hide it, some would use it.',
       ],
-      'BOROMIR: Why not use it against the Enemy? Gondor’s captains would hold it as a sword.',
-      'ELROND: It cannot be used. It answers to its maker alone. GANDALF: To wield it is to be mastered by it. The strongest would fall soonest.',
+      'BOROMIR: I hear of nothing but hiding it and breaking it. Here is strength, put into our hands when we most lack it. Why should we not wield it, and win?',
+      'ELROND: It could be used, and there is the peril. Whoever threw down Sauron by it would set himself on Sauron’s throne. I will not take it, even to hide it. GANDALF: Nor I.',
       'ERESTOR: Then we have but two courses: hide it or unmake it. Let it go to Tom Bombadil, who is master of himself. GANDALF: He would lose it or forget it. It means nothing to him.',
       'Some would cast it into the Sea. GANDALF: Neither sea nor deep place will keep it. It must be unmade.',
       'ELROND: There is one way only: to cast it into the Fire of Orodruin, in Mordor, where it was made. The road is long and the choice hard.',
       [
+        'offer',
+        'BILBO: Very well, I can take a hint. An old hobbit picked the thing up, and an old hobbit must put it back. Shall I pack tonight? No one laughs. GANDALF: Bravely said, Bilbo. But it has passed to another, and the road with it.',
+      ],
+      [
         'silence',
-        'A long silence falls over the porch. None will speak. Frodo is seized by a great dread, as if awaiting a doom.',
+        'The noon-bell rings from the house. No one stirs, and no one answers. A great dread falls on Frodo, and a longing to stay here at Bilbo’s side.',
       ],
       [
         'speak',
         'At last, unwilling, Frodo speaks into the silence. FRODO: I will take the Ring, though I do not know the way.',
       ],
-      'ELROND: This task is appointed for you, Frodo, if for anyone. The burden is yours, but you shall not go alone.',
+      'ELROND: I believe this has been yours to do from the beginning, Frodo. I would not have ordered it. Since you offer, I tell you that you do well.',
       [
         'sam',
-        'A rustle in the bushes under the window, and Sam bursts out. SAM: Mr. Frodo, you can’t leave me out of it!',
+        'A voice breaks in. It is Sam, who has been on the floor in the corner the whole morning, and nobody noticed. SAM: Not by himself, sir! You’d never let him go by himself!',
       ],
       [
         'end',
-        'ELROND: Sam, you were not summoned, yet here you are. There is no sundering you from your master. You shall go with him.',
+        'ELROND: He shall have you, at any rate. I see that a closed council does not keep you from his heels. Sam goes red, and sits. SAM: Well, now we’re in it, Mr. Frodo, up to the neck!',
       ],
     ]),
   ],
@@ -305,13 +322,14 @@ const scenes = {
         'scouts',
         'Elrond’s scouts go out to the four quarters and come back one by one in the dark of the year.',
       ],
-      'ELROND: They have found no sign of the Riders east of the river. Their horses lie drowned at the Ford, and the Nine are gone.',
+      'Eight of the black horses were found drowned below the Ford, and on the rocks one tattered cloak. Of the Riders themselves there is no other sign.',
+      'Low in the South one red star shines at night, and watches over the brink of the valley like an eye that does not sleep.',
       [
         'hobbits',
         'Merry and Pippin come up the garden path, grave for once. PIPPIN: We hear the Company is chosen, and we are not in it.',
       ],
       'PIPPIN: You may lock us up or send us home, but we shall follow. Will you leave us in a valley while Frodo goes into the Shadow?',
-      'MERRY: We are friends of Frodo’s and will go with him, whatever the road. GANDALF: Faithful friends are wiser than their counsel. Let them go.',
+      'MERRY: We are friends of Frodo’s and will go with him, whatever the road. GANDALF: I would trust to their friendship here, before great wisdom. Let them come, Elrond.',
       'ELROND: Then so be it. Nine shall be the Company, against the Nine Riders. Its members shall be Frodo’s companions.',
       [
         'snow',
@@ -329,11 +347,11 @@ const scenes = {
       'BILBO: I am too old for the road. I would have come, you know. But someone must finish my book, and I fear it will be you.',
       [
         'sting',
-        'BILBO: Here. He sets a sword in a worn sheath on the table. This is Sting. Its blade glows when Orcs are near.',
+        'BILBO: I kept the pieces of your sword for the smiths, and clean forgot to ask them. So I thought: Sting! With hardly a push he drives it deep into a wooden beam.',
       ],
       [
         'mail',
-        'BILBO: And this, from the Dwarves’ hoard, which Thorin gave me: a coat of mithril rings. Wear it under your clothes.',
+        'BILBO: And this, from the Dwarves’ hoard, which Thorin gave me: a small coat of close silver rings, as light as linen. Wear it under your clothes.',
       ],
       'Frodo tries to refuse. BILBO: Take them, my boy. I should like to think they went with you. Let no one see it.',
       'Frodo puts on the mail beneath his shirt. It is light as linen, cold as ice, and does not weigh at all.',
@@ -356,12 +374,16 @@ const scenes = {
       ],
       'ELROND: Frodo, you alone bear the Ring. Do not cast it away, nor give it to the Enemy, nor let any touch it, save in direst need.',
       'ELROND: No oath binds you to go further than you will. Do not trust yourselves too far on the road.',
-      'GIMLI: Faithless is he that says farewell when the road darkens. ELROND: Perhaps. But let no one swear to walk in the dark who has never seen night come.',
+      'GIMLI: Faithless is he that says farewell when the road darkens. ELROND: It may be. Yet a promise made in daylight can weigh too much after dark.',
       [
         'sword',
         'At Aragorn’s side hangs the Sword that was Broken, forged anew. ARAGORN: Anduril, Flame of the West. It will be needed.',
       ],
-      'Bilbo stands wrapped in a cloak at the edge of the gate, and says nothing. Frodo does not look back for long.',
+      'SAM, going over his pack: Pans, salt, pipe-weed... and no rope! I told myself about that rope, only last night. We shall want it, sure as sure, and it’s too late now.',
+      [
+        'horn',
+        'Boromir sets his horn to his lips, and every cliff gives back the blast. Bilbo stands by in his cloak, his teeth chattering. BILBO: Remember it all, and tell me when you get back!',
+      ],
       [
         'depart',
         'The Company sets out into the dusk, a long way south. Behind them the lamps of Rivendell burn, and the sound of the river fades.',
@@ -432,6 +454,18 @@ Object.assign(RIVENDELL_DIALOGUES, {
     [chosen, 'ARWEN: My father has heard you, and he is troubled for you.'],
     [null, 'ARWEN: Be at rest here, Frodo. Rivendell is a house of healing.'],
   ),
+  glorfindel: guest(
+    'Glorfindel',
+    [
+      chosen,
+      'GLORFINDEL: I would ride with you if it would serve. But in this, strength may be the wrong help.',
+    ],
+    [councilNow, 'GLORFINDEL: Sit by us, Frodo. You look better than you did on my horse.'],
+    [
+      null,
+      'GLORFINDEL: Asfaloth is in the meadow, and well pleased with himself. He asks after his small rider.',
+    ],
+  ),
   gloin: guest(
     'Gloin',
     [
@@ -448,7 +482,7 @@ Object.assign(RIVENDELL_DIALOGUES, {
     ],
     [
       null,
-      'GLOIN: Our halls are rich again, though not as rich as an old Dwarf remembers. I am glad of the wine here.',
+      'GLOIN: Our halls are rich again, though our smiths cannot match their fathers yet. I am glad of the wine here.',
     ],
   ),
   gimli: guest(
@@ -474,7 +508,7 @@ Object.assign(RIVENDELL_DIALOGUES, {
     'Boromir',
     [
       done,
-      'BOROMIR: I will see you to the end of the road, Frodo. Or to the gates of Minas Tirith, as you wish.',
+      'BOROMIR: My road home lies beside yours for many leagues, Frodo. I should like you to see the White Tower at the end of it.',
     ],
     [
       chosen,
@@ -512,6 +546,11 @@ Object.assign(RIVENDELL_DIALOGUES, {
   ),
   bilboelder: guest(
     'Bilbo',
+    // He is always after notes for his book, and he has seen how thick yours is.
+    [
+      (f, count) => done(f) && count('page') >= 56,
+      'BILBO: Every name, and every inn! I could not have kept better notes myself. Bring me the end of it, my dear boy.',
+    ],
     [done, 'BILBO: Off you go, then. Write it all down, and bring me the end of the tale.'],
     [
       (f) => f.giftsGiven,
@@ -519,11 +558,18 @@ Object.assign(RIVENDELL_DIALOGUES, {
     ],
     [
       chosen,
-      'BILBO: I hear you are going. I shall be here, finishing the book. Come and see me before you go.',
+      'BILBO: So it is to be you, my boy. I shall be here, getting on with the book. Come and see me before you go.',
+    ],
+    [
+      (f, count) => f.hallOfFire && count('page') >= 44,
+      'BILBO: You have been keeping notes! There are whole chapters here. I shall have to ask you about that fox.',
     ],
     [(f) => f.hallOfFire, 'BILBO: Ah, Frodo. I am dozing a good deal, I find. Come when you like.'],
     [(f) => f.feastHeld, 'BILBO: Songs are best at night, my boy. And Elves are best at songs.'],
-    [null, 'BILBO: Frodo, my lad! Sit by me and eat. There is plenty, and no one is hurrying us.'],
+    [
+      null,
+      'BILBO: Hullo, Frodo my lad! I am in the middle of a line. Come and sit by me until it scans.',
+    ],
   ),
   gandalfrv: guest(
     'Gandalf',
@@ -554,7 +600,7 @@ Object.assign(RIVENDELL_DIALOGUES, {
   rv_window: {
     name: 'The open window',
     lines: pages(
-      'Through the open window comes the sound of falling water and a faint scent of trees and flowers, as if summer lingered.',
+      'Through the open window comes the noise of water running somewhere below, and a smell of leaves and late blossom. It might be August.',
     ),
   },
   rv_book: {
@@ -602,7 +648,7 @@ Object.assign(RIVENDELL_DIALOGUES, {
   rv_roadsouth: {
     name: 'The road south',
     lines: pages(
-      'Beyond the gate the road runs south into the dusk, toward the Misty Mountains and a land the hobbits have only heard of.',
+      'Beyond the gate the road runs south into the dusk, under the Misty Mountains, toward lands the hobbits have only heard of.',
       'That part of the journey is not yet playable. The Company will set out in the next chapter.',
     ),
   },

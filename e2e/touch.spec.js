@@ -132,6 +132,7 @@ test.describe('on a phone', () => {
   });
 
   test('the action button talks to an NPC and advances the dialogue', async ({ page }) => {
+    test.setTimeout(150_000);
     await bootToWorld(page);
     // Stand beside Gandalf (19,8), who waits by the gate after the time skip
     await page.evaluate(() => {
@@ -145,9 +146,9 @@ test.describe('on a phone', () => {
       .toBe(true);
 
     // Tapping through the lines eventually closes the box and sets the flag.
-    // Gandalf's is the longest conversation in the game — the Ring, the errand
-    // and his farewell are deliberately one scene — so this polls on a fixed
-    // interval rather than letting it escalate to a second between taps.
+    // Gandalf's is the longest conversation in the game (in off the doorstep,
+    // then the Ring, the errand and his farewell by the fire), so this polls on
+    // a fixed interval rather than letting it escalate to a second between taps.
     await expect
       .poll(
         async () => {
@@ -155,7 +156,7 @@ test.describe('on a phone', () => {
           if (!done) await page.getByLabel('action').tap();
           return done;
         },
-        { timeout: 30_000, intervals: [100] },
+        { timeout: 120_000, intervals: [100] },
       )
       .toBe(true);
     // Prompts name the on-screen button, not a key nobody has
@@ -323,7 +324,8 @@ test.describe('on a desktop browser', () => {
         .map((o) => o.text),
     );
     expect(labels).toContain('PRESS ENTER');
-    expect(labels).toContain('ARROWS move   SPACE talk   Q objective   M sound');
+    expect(labels).toContain('ARROWS move   SHIFT hurry   SPACE talk');
+    expect(labels).toContain('B the Red Book   I pack   Q the way on   M sound');
     expect(labels.join(' ')).not.toMatch(/TAP|PAD move/);
   });
 });

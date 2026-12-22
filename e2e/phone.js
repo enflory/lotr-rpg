@@ -73,7 +73,7 @@ export async function holdPad(page, dx, dy, ms) {
 
 // Tap A until the page shows a story prompt, or the dialogue closes.
 export async function tapThrough(page, until, arg) {
-  for (let n = 0; n < 40; n++) {
+  for (let n = 0; n < 80; n++) {
     await page.waitForFunction(
       () => !window.__game.scene.getScene('WorldScene').storyBeat?.busy,
       null,

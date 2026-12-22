@@ -34,8 +34,10 @@ for (const x of [17, 18, 19, 23]) wing[3][x] = T.SHELF;
 wing[6][3] = T.BED;
 wing[5][8] = T.TABLE;
 rect(wing, 4, 8, 3, 2, T.RUG);
-wing[5][21] = T.TABLE;
 wing[9][23] = T.BED;
+// Furniture; interiorDressing.js draws what stands on each.
+for (const [x, y] of [[2, 5], [7, 9], [9, 4], [2, 10], [9, 10], [21, 5], [16, 4], [16, 10], [22, 10], [20, 10]])
+  wing[y][x] = T.ELF_PROP;
 wing[4][11] = T.ELF_LAMP;
 wing[4][14] = T.ELF_LAMP;
 wing[9][11] = T.ELF_LAMP;
@@ -86,6 +88,8 @@ for (const [x, y] of [[6, 6], [6, 9], [25, 6], [25, 9], [25, 14], [25, 17], [2, 
   hall[y][x] = T.ELF_PILLAR;
 rect(hall, 2, 14, 1, 2, T.GREAT_HEARTH);
 for (const [x, y] of [[3, 4], [28, 4], [11, 19], [20, 19]]) hall[y][x] = T.ELF_LAMP;
+for (const [x, y] of [[9, 4], [22, 4], [27, 7], [28, 19], [3, 19], [8, 14], [7, 17], [6, 12], [27, 14], [27, 4], [27, 17]])
+  hall[y][x] = T.ELF_PROP;
 hall[13][4] = T.SETTLE;
 hall[16][4] = T.SETTLE;
 const atTable = (f) => f.rivendellWoke && !f.feastHeld;
@@ -103,12 +107,14 @@ export const rivendellhall = {
     hearth: { x: 5, y: 14, dir: 'left' },
   },
   npcs: [
-    npc('gloin', 11, 5, 'down', atTable),
-    npc('gandalfrv', 13, 5, 'down', atTable),
-    npc('elrond', 15, 5, 'down', atTable),
-    npc('arwen', 17, 5, 'down', atTable),
-    npc('dunadan', 19, 5, 'down', atTable),
-    npc('bilboelder', 12, 7, 'up', atTable),
+    // Arwen under the canopy at the middle; Elrond in the great chair at the
+    // end of the board with Glorfindel on one side and Gandalf on the other;
+    // Gloin beside Frodo. Neither Strider nor Bilbo came to the feast.
+    npc('arwen', 15, 5, 'down', atTable),
+    npc('glorfindel', 17, 5, 'down', atTable),
+    npc('elrond', 19, 5, 'down', atTable),
+    npc('gandalfrv', 20, 6, 'left', atTable),
+    npc('gloin', 13, 7, 'up', atTable),
     npc('bilboelder', 4, 15, 'right', atHearth),
     npc('lindir', 6, 15, 'left', (f) => f.feastHeld),
   ],
@@ -130,12 +136,31 @@ export const rivendellhall = {
 };
 
 /* ── The valley ──────────────────────────────────────────── */
-const vale = field(64, 44, T.GRASS, T.FIR);
-rect(vale, 1, 1, 62, 6, T.FIR);
-rect(vale, 1, 1, 6, 42, T.WATER); // the river on the west side
-rect(vale, 54, 9, 9, 34, T.WATER); // and the gorge east of the porch
+// Imladris is a cloven valley: cliffs to the north and on either hand, a river
+// in its bed at the bottom of each, and the house on the sunlit lawn between.
+const vale = field(64, 44, T.GRASS, T.DOWN_SLOPE);
+rect(vale, 1, 1, 6, 42, T.DOWN_SLOPE);
+rect(vale, 54, 1, 9, 42, T.DOWN_SLOPE);
+for (let x = 7; x < 54; x++) {
+  const foot = 6 + Math.round(smoothNoise(x, 3, 5) * 2.4);
+  for (let y = 1; y <= foot; y++) vale[y][x] = T.DOWN_SLOPE;
+  if (smoothNoise(x, 40, 2) > 0.42) vale[foot + 1][x] = T.FIR;
+  if (x < 24 || x > 37) vale[42][x] = T.DOWN_SLOPE;
+}
+// The river comes in under the bridge on the west, and by the falls on the east.
+for (let y = 1; y < 43; y++) {
+  const off = Math.max(0, Math.abs(y - 30.5) - 2.5);
+  rect(vale, 2 + Math.round(Math.sin(off / 3.4) * 1.2), y, 4, 1, T.WATER);
+  if (y > 8) rect(vale, 55 + Math.round(Math.sin((y - 9) / 4) * 1.1), y, 5, 1, T.WATER);
+  // Below the cliffs the lawn runs down to the western water, and the porch
+  // hangs directly over the eastern.
+  if (y < 9) continue;
+  for (let x = 6; vale[y][x] === T.DOWN_SLOPE; x--) vale[y][x] = T.GRASS;
+  for (let x = 54; vale[y][x] === T.DOWN_SLOPE; x++) vale[y][x] = T.WATER;
+}
+rect(vale, 1, 29, 6, 4, T.WATER);
 rect(vale, 54, 1, 4, 8, T.FALLS);
-rect(vale, 58, 1, 5, 8, T.FIR);
+rect(vale, 54, 9, 5, 2, T.WATER);
 // Fir and golden beech thinly scattered; the house and its gardens are laid over them.
 for (let y = 8; y < 43; y++)
   for (let x = 7; x < 54; x++)
@@ -157,6 +182,7 @@ rect(vale, 53, 15, 1, 13, T.BALUSTRADE);
 rect(vale, 44, 27, 9, 1, T.BALUSTRADE);
 vale[27][47] = vale[27][48] = T.STEPS;
 vale[15][44] = vale[15][52] = T.ELF_LAMP;
+rect(vale, 22, 40, 18, 3, T.GRASS);
 // Gardens and paths are carved last so no scatter can seal a way.
 wind(vale, [[7, 30], [30, 30]], 1, T.PATH);
 wind(vale, [[30, 30], [30, 20]], 1, T.PATH);
@@ -170,6 +196,19 @@ vale[30][0] = vale[31][0] = T.PATH;
 rect(vale, 20, 32, 5, 3, T.FLOWERS);
 rect(vale, 40, 36, 4, 3, T.FLOWERS);
 rect(vale, 12, 24, 4, 3, T.FLOWERS);
+rect(vale, 18, 21, 6, 2, T.FLOWERS);
+rect(vale, 36, 21, 6, 2, T.FLOWERS);
+// Clipped box about the garden beds, open towards the paths.
+rect(vale, 19, 35, 7, 1, T.HEDGEROW);
+rect(vale, 19, 32, 1, 3, T.HEDGEROW);
+rect(vale, 39, 39, 6, 1, T.HEDGEROW);
+rect(vale, 44, 35, 1, 4, T.HEDGEROW);
+rect(vale, 17, 23, 1, 2, T.HEDGEROW);
+rect(vale, 17, 20, 1, 3, T.HEDGEROW);
+rect(vale, 42, 20, 1, 3, T.HEDGEROW);
+for (const [x, y] of [[24, 24], [36, 24], [17, 38], [22, 37], [48, 32], [50, 35], [46, 40]])
+  vale[y][x] = T.AUTUMN_TREE;
+for (const [x, y] of [[16, 28], [49, 38], [41, 33]]) vale[y][x] = T.FIR;
 vale[33][37] = vale[34][37] = T.BENCH;
 for (const [x, y] of [[28, 22], [32, 22], [28, 27], [32, 27], [28, 36], [32, 36]]) vale[y][x] = T.ELF_LAMP;
 // The southern gate: two pillars and a rail, with the road running on.
@@ -199,6 +238,7 @@ export const rivendell = {
     npc('galdor', 50, 17, 'down', after),
     npc('lindir', 50, 23, 'left', after),
     npc('gandalfrv', 45, 21, 'right', after),
+    npc('glorfindel', 32, 29, 'down', after),
     npc('dunadan', 44, 24, 'up', after),
     npc('legolas', 40, 31, 'left', after),
     npc('gimli', 38, 31, 'right', after),

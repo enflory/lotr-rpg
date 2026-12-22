@@ -58,9 +58,12 @@ it('the hearth glow fades out and never paints the earth outside either interior
   for (const key of LIT_INTERIORS) {
     const map = ZONES[key].map;
     const art = bakeInteriorGlow(map);
+    // Counted, then checked once: an assertion for every pixel took seconds.
+    let onEarth = 0;
     for (let y = 0; y < art.height; y++)
       for (let x = 0; x < art.width; x++)
-        if (map[y >> 4][x >> 4] === T.VOID) expect(alphaAt(art, x, y)).toBe(0);
+        if (map[y >> 4][x >> 4] === T.VOID && alphaAt(art, x, y) !== 0) onEarth++;
+    expect(onEarth, key).toBe(0);
     if (!hearthOf(map)) {
       expect(art.pixels.filter((_, i) => i % 4 === 3).every((value) => value === 0)).toBe(true);
       continue;

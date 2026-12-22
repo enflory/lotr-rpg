@@ -1,6 +1,6 @@
 import { nextHouseBeat } from '../../state/tomHouseProgress.js';
 import { T } from '../tileTypes.js';
-import { field, cottage, trail, point, edge } from './journeyMap.js';
+import { field, cottage, trail, wind, point, edge } from './journeyMap.js';
 import { journeyCreate, journeyUpdate, journeyDialogue } from '../../events/journeyEvent.js';
 
 const home = field(40,28,T.GRASS,T.HEDGE);
@@ -58,12 +58,22 @@ export const hedgetunnel = {
   onCreate:journeyCreate,onUpdate:journeyUpdate,onDialogueLine:journeyDialogue,
 };
 const garden=field(44,32,T.GRASS,T.OLD_TREE);
+// The forest stands back in a ragged half-ring; Tom's hill rises behind the house.
+for(let y=1;y<31;y++) for(let x=1;x<43;x++) {
+  const d=((x-23)/21)**2+((y-17)/15)**2;
+  if(d>1.02-Math.sin(x*1.7+y*0.9)*0.06) garden[y][x]=T.OLD_TREE;
+}
+wind(garden,[[0,23],[9,23],[15,20],[24,20],[28,17],[28,13]],1,T.CHALK);
+wind(garden,[[27,18],[33,19],[37,16],[43,16]],1,T.CHALK);
+// A long low house; the two rows of roof behind the front are solid too.
+for(let y=9;y<=10;y++) for(let x=23;x<=33;x++) garden[y][x]=T.ROOF;
 cottage(garden,23,11,11);
-trail(garden,[[0,23],[12,23],[12,20],[28,20],[28,13]],1,T.CHALK);
-trail(garden,[[28,20],[36,20],[36,16],[43,16]],1,T.CHALK);
-cottage(garden,23,11,11);
-for(let y=25;y<31;y++) for(let x=2;x<42;x++) garden[y][x]=T.DARK_WATER;
-for(let x=4;x<40;x+=5) garden[25][x]=T.LILIES;
+// The Withywindle slides by below the lawn, wider as it leaves.
+for(let x=1;x<43;x++) for(let y=26+Math.round(Math.sin(x/6)*1.1);y<31;y++) garden[y][x]=T.DARK_WATER;
+for(let x=4;x<40;x+=5) garden[27][x]=T.LILIES;
+// Clipped hedges and bean-rows west of the house.
+for(let x=12;x<=20;x++) if(x!==16) garden[9][x]=T.HEDGEROW;
+for(const y of [11,13]) for(let x=13;x<=19;x++) if(x!==16) garden[y][x]=T.GARDEN;
 for(const [x,y] of [[22,14],[24,14],[32,14],[34,14],[11,19],[16,18]]) garden[y][x]=T.FLOWERS;
 /** @type {import('../types.js').Zone} */
 export const tomclearing = {
@@ -85,6 +95,6 @@ room[18][18]=T.FLOOR;room[19][18]=T.CHALK;room[20][18]=T.CHALK;room[21][18]=T.CH
 export const tomhouse = {
   key:'tomhouse',label:"In the House of Tom Bombadil",music:'bombadil',map:room,
   spawns:{default:{x:18,y:17,dir:'up'}},npcs:[],doors:[],signs:[],
-  interactions:[point(20,9,'house_welcome','Goldberry'),point(12,12,'house_supper','Supper with your hosts'),point(8,14,'house_bed','Settle into bed'),point(7,6,'house_stories','Tales by the hearth'),point(14,6,'house_ring','Show Tom the Ring'),point(20,15,'house_farewell','Farewell counsel')].map(p=>({...p,when:f=>nextHouseBeat(f)===p.dialogue})),
+  interactions:[...[point(20,9,'house_welcome','Goldberry'),point(12,12,'house_supper','Supper with your hosts'),point(8,14,'house_bed','Settle into bed'),point(7,6,'house_stories','Tales by the hearth'),point(14,6,'house_ring','Show Tom the Ring'),point(20,15,'house_farewell','Farewell counsel')].map(p=>({...p,when:f=>nextHouseBeat(f)===p.dialogue})),point(22,9,'house_lilies','Goldberry\'s lilies',f=>!!f.houseSupper)],
   exits:[edge(18,21,'tomclearing','house')],onCreate:journeyCreate,onUpdate:journeyUpdate,onDialogueLine:journeyDialogue,
 };

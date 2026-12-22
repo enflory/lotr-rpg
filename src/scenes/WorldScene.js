@@ -16,9 +16,29 @@ import {
 import { ITEMS, ITEM_KEYS } from '../data/items.js';
 import { QUESTS } from '../data/quests.js';
 import { playMusic, sfx, toggleMute } from '../audio/sound.js';
+import { footfall, playAmbience } from '../audio/ambience.js';
+import { hunted } from '../events/riderEvent.js';
+import { groundOf } from '../data/surfaces.js';
 import { drawShireScenery, drawShireWeather } from '../art/shireScenery.js';
 import { drawInteriorLight } from '../art/interiorLight.js';
+import { drawWildScenery } from '../art/wildScenery.js';
+import { drawInteriorDressing } from '../art/interiorDressing.js';
+import { drawWildLandmarks } from '../art/wildLandmarks.js';
+import { winterNow } from '../state/rivendellProgress.js';
 import { save } from '../state/saveGame.js';
+import { writePages } from '../data/redBook.js';
+import {
+  announceChapter,
+  countOf,
+  createCues,
+  createFace,
+  currentStage,
+  heardOut,
+  placeCompass,
+  pointTheWay,
+  updateCues,
+  updateFace,
+} from './worldHud.js';
 import { findWalkablePath, trailPosition } from '../state/partyMovement.js';
 import {
   touchDirection,
@@ -34,6 +54,11 @@ const UI_OX = 320; // (960 - 320) / 2
 const UI_OY = 240; // (720 - 240) / 2
 
 const SPEED = 72;
+const HURRY = 1.5; // SHIFT: a hobbit in a hurry
+/** A key held down repeats itself; these want one press, one answer. */
+export const once = (act) => (e) => {
+  if (!e.repeat) act();
+};
 const INTERACT_DIST = 20;
 const FOLLOW_DISTANCE = 18; // world pixels between hobbits, independent of frame rate
 
@@ -53,6 +78,8 @@ export class WorldScene extends Phaser.Scene {
     this.zone = zone;
     // Older checkpoints with Sam also gain Pippin, without replaying his entrance.
     if (gameState.follower === 'sam') setFlag('pippinJoined');
+    collect(`been:${this.zoneKey}`); // inks this country in on the Red Book's map
+    writePages(gameState.flags, gameState.collected); // older saves catch up quietly
     save(this.zoneKey, this.entryKey); // checkpoint: every zone entry
     this.journey = null;
     this.bree = null;
@@ -81,8 +108,11 @@ export class WorldScene extends Phaser.Scene {
     // The Hill, worn lane edges, cast shadows and depth-sorted woods.
     drawShireScenery(this);
     drawShireWeather(this);
+    drawWildScenery(this, this.zoneKey === 'rivendell' && winterNow(gameState.flags));
+    drawWildLandmarks(this);
     // A smial is a hole in a hill: only the windows and the fire light it.
     drawInteriorLight(this);
+    drawInteriorDressing(this);
 
     /* ── player ──────────────────────────────────────── */
     const spawn = zone.spawns[this.entryKey] || zone.spawns.default;
@@ -203,6 +233,12 @@ export class WorldScene extends Phaser.Scene {
       .setDepth(1001)
       .setVisible(false);
 
+    createFace(this);
+    createCues(this);
+    this.compass = null;
+    this.chapterCard = null;
+    this.pageNote = null;
+
     this.tweens.add({
       targets: this.dialogArrow,
       alpha: 0.2,
@@ -213,7 +249,7 @@ export class WorldScene extends Phaser.Scene {
 
     /* ── event/objective banner ──────────────────────── */
     this.banner = this.add
-      .text(160 + UI_OX, 44 + UI_OY, '', {
+      .text(160 + UI_OX, 36 + UI_OY, '', {
         fontFamily: '"Press Start 2P"',
         fontSize: '8px',
         color: '#ffd75e',
@@ -223,7 +259,7 @@ export class WorldScene extends Phaser.Scene {
         lineSpacing: 4,
         wordWrap: { width: 300 },
       })
-      .setOrigin(0.5)
+      .setOrigin(0.5, 0)
       .setScrollFactor(0)
       .setDepth(980)
       .setAlpha(0);
@@ -248,7 +284,10 @@ export class WorldScene extends Phaser.Scene {
       .setDepth(1101)
       .setVisible(false);
     this.overlayIcons = [];
-    this.input.keyboard.on('keydown-I', () => this.toggleOverlay());
+    this.input.keyboard.on(
+      'keydown-I',
+      once(() => this.toggleOverlay()),
+    );
 
     /* ── camera ──────────────────────────────────────── */
     // Canvas is 960×720; zoom 3 keeps the classic 320×240 view.
@@ -257,7 +296,7 @@ export class WorldScene extends Phaser.Scene {
     this.cameras.main.setBounds(0, 0, this.mapWidth * TILE_SIZE, this.mapHeight * TILE_SIZE);
 
     /* ── input ───────────────────────────────────────── */
-    this.cursors = this.input.keyboard.createCursorKeys();
+    this.cursors = this.input.keyboard.createCursorKeys(); // SHIFT among them
     // Event-driven interact: JustDown polling misses key taps shorter
     // than one frame (keyup clears the flag before update polls it)
     this.interactQueued = false;
@@ -268,18 +307,30 @@ export class WorldScene extends Phaser.Scene {
     this.input.keyboard.on('keydown-ENTER', queueInteract);
     this.recallObjective = () => {
       if (gameState.objective) this.showBanner(`~ ${gameState.objective} ~`);
+      if (!this.dialogActive && !this.storyBeat && !this.inputLocked && !hunted(this))
+        pointTheWay(this);
     };
     this.toggleMute = () => {
       this.showBanner(toggleMute() ? 'Sound off' : 'Sound on');
     };
-    this.input.keyboard.on('keydown-Q', this.recallObjective);
-    this.input.keyboard.on('keydown-M', this.toggleMute);
+    this.input.keyboard.on('keydown-Q', once(this.recallObjective));
+    this.input.keyboard.on('keydown-M', once(this.toggleMute));
+    this.input.keyboard.on(
+      'keydown-B',
+      once(() => this.openBook()),
+    );
+    // Keys released while the book was open never reached this scene.
+    const woken = () => this.input.keyboard.resetKeys();
+    this.events.on('resume', woken);
+    this.events.once('shutdown', () => this.events.off('resume', woken));
 
     // The on-screen pad feeds the same paths as the keys — no synthetic
     // key events, so the two input modes can never disagree.
     setTouchControlsVisible(true);
     const offTouch = onTouchButton((button) => {
+      if (!this.scene.isActive()) return; // the book is open on top of us
       if (button === 'action') this.interactQueued = true;
+      else if (button === 'book') this.openBook();
       else if (button === 'inventory') this.toggleOverlay();
       else if (button === 'objective') this.recallObjective();
       else if (button === 'mute') this.toggleMute();
@@ -305,8 +356,13 @@ export class WorldScene extends Phaser.Scene {
     this.transitioning = false;
 
     /* ── zone dressing ───────────────────────────────── */
-    this.showLocationLabel(zone.label);
+    this.chapterCard = null; // scene.restart reuses the instance
+    // Saved at once, or Continue would announce the same chapter again.
+    if (announceChapter(this)) save(this.zoneKey, this.entryKey);
+    else this.showLocationLabel(zone.label);
     playMusic(zone.music);
+    playAmbience(this.zoneKey);
+    this.stride = 0;
     if (zone.onCreate) zone.onCreate(this);
   }
 
@@ -482,6 +538,8 @@ export class WorldScene extends Phaser.Scene {
   /* ── main loop ─────────────────────────────────────── */
   update(time, delta) {
     this.actionHint.setVisible(false);
+    updateCues(this, time, delta);
+    placeCompass(this, time);
     const interactPressed = this.interactQueued;
     this.interactQueued = false;
 
@@ -544,6 +602,8 @@ export class WorldScene extends Phaser.Scene {
     let vx = 0,
       vy = 0;
 
+    const hurry = (this.cursors.shift.isDown || pad.hurry) && !hunted(this) ? HURRY : 1;
+    this.pace = hurry; // the ponies keep up by it
     if (goLeft) {
       vx = -SPEED;
       this.lastDir = 'left';
@@ -559,14 +619,22 @@ export class WorldScene extends Phaser.Scene {
       this.lastDir = 'down';
     }
 
-    this.player.setVelocity(vx, vy);
+    this.player.setVelocity(vx * hurry, vy * hurry);
+    for (const p of [this.player, ...this.followers]) p.anims.timeScale = hurry;
 
     const moving = vx !== 0 || vy !== 0;
     if (moving) {
       if (vx !== 0 && vy !== 0) {
-        this.player.setVelocity(vx * 0.707, vy * 0.707);
+        this.player.setVelocity(vx * hurry * 0.707, vy * hurry * 0.707);
       }
       this.player.anims.play(`frodo-walk-${this.lastDir}`, true);
+      // A footfall every pace and a half, by the distance really covered.
+      this.stride += Math.hypot(this.player.body.deltaX(), this.player.body.deltaY());
+      if (this.stride > 17) {
+        this.stride = 0;
+        const row = this.zone.map[Math.floor((this.player.y + 8) / TILE_SIZE)];
+        footfall(groundOf(row?.[Math.floor(this.player.x / TILE_SIZE)]));
+      }
     } else {
       this.player.anims.play(`frodo-idle-${this.lastDir}`, true);
     }
@@ -587,7 +655,12 @@ export class WorldScene extends Phaser.Scene {
       sfx.jingle();
       const n = itemCount(def.item);
       this.showBanner(`Got: ${ITEMS[def.item].name}${n > 1 ? ` (${n})` : ''}!`);
-      if (def.onCollect) this.startDialogue(def.onCollect);
+      if (def.onCollect) {
+        // Its words come first: a press on this very frame must not talk over them.
+        this.interactQueued = false;
+        this.startDialogue(def.onCollect);
+        return;
+      }
     }
 
     /* ── NPC proximity + hint ────────────────────────── */
@@ -601,6 +674,7 @@ export class WorldScene extends Phaser.Scene {
       }
     }
     this.hintIcon.setVisible(!!closestNpc);
+    this.hintIcon.owner = closestNpc;
     if (closestNpc) this.hintIcon.setPosition(closestNpc.x, closestNpc.y - 18);
 
     for (const { p, dot } of this.interactionMarks) {
@@ -623,6 +697,7 @@ export class WorldScene extends Phaser.Scene {
     // Goldberry — so a Chapter 1 point must simply be kept clear of anyone
     // there is a conversation to be had with.
     if (action) {
+      this.hintIcon.owner = action;
       this.hintIcon
         .setVisible(true)
         .setPosition(action.x * TILE_SIZE + 8, action.y * TILE_SIZE - 16);
@@ -756,8 +831,11 @@ export class WorldScene extends Phaser.Scene {
   /* ── dialogue system ───────────────────────────────── */
   startDialogue(key) {
     if (this.overlayVisible) this.toggleOverlay();
-    const dlg = resolveDialogue(key, gameState.flags, itemCount);
+    const dlg = resolveDialogue(key, gameState.flags, countOf);
     if (!dlg) return;
+    this.dialogStageAt = currentStage(key);
+    // Nobody hurries through a conversation, or a scene that follows from one.
+    for (const p of [this.player, ...this.followers]) p.anims.timeScale = 1;
 
     this.dialogKey = key;
     this.dialogActive = true;
@@ -781,6 +859,7 @@ export class WorldScene extends Phaser.Scene {
     this.dialogBodyText.setText('');
     this.typing = true;
     this.typeIdx = 0;
+    updateFace(this, line, 0);
     this.dialogArrow.setVisible(false);
 
     if (this.typeTimer) this.typeTimer.remove();
@@ -790,6 +869,7 @@ export class WorldScene extends Phaser.Scene {
       callback: () => {
         this.typeIdx++;
         this.dialogBodyText.setText(line.substring(0, this.typeIdx));
+        updateFace(this, line, this.typeIdx);
         if (this.typeIdx % 2 === 0) sfx.blip();
         if (this.typeIdx >= line.length) {
           this.typing = false;
@@ -806,6 +886,7 @@ export class WorldScene extends Phaser.Scene {
     if (this.typing) {
       if (this.typeTimer) this.typeTimer.remove();
       this.dialogBodyText.setText(this.fullText);
+      updateFace(this, this.fullText);
       this.typing = false;
       this.dialogArrow.setVisible(this.dialogIndex < this.dialogLines.length - 1);
       return;
@@ -833,12 +914,15 @@ export class WorldScene extends Phaser.Scene {
     this.dialogNameText.setVisible(false);
     this.dialogBodyText.setVisible(false);
     this.dialogArrow.setVisible(false);
+    updateFace(this, null);
     if (this.typeTimer) this.typeTimer.remove();
 
     // Apply story effects carried by the finished dialogue stage
     const stage = this.dialogStage;
     this.dialogStage = null;
     if (!stage) return;
+    heardOut(this.dialogKey, this.dialogStageAt);
+    this.cues.wait = 0;
 
     if (stage.set) {
       for (const flag of [].concat(stage.set)) setFlag(flag);
@@ -869,6 +953,8 @@ export class WorldScene extends Phaser.Scene {
       this.snapFollower();
     }
     this.refreshSpawns();
+    announceChapter(this);
+    this.pagesTurned(writePages(gameState.flags, gameState.collected, this.dialogKey));
     // Rebuild encounter presentation before saving: Continue always reconstructs
     // the same stable flag state, never an animation half-way through.
     if (this.zone.onUpdate) this.zone.onUpdate(this, 0);
@@ -926,6 +1012,53 @@ export class WorldScene extends Phaser.Scene {
       hold: 1600,
       yoyo: true,
       onComplete: () => label.destroy(),
+    });
+  }
+
+  /* ── the Red Book ──────────────────────────────────── */
+  openBook() {
+    if (this.dialogActive || this.storyBeat || this.inputLocked || this.transitioning) return;
+    if (this.overlayVisible) this.toggleOverlay();
+    this.player.setVelocity(0);
+    sfx.page();
+    this.scene.launch('RedBookScene', { zone: this.zoneKey, entry: this.entryKey });
+    this.scene.pause();
+  }
+
+  /** A quiet word in the corner when something has been written down. */
+  pagesTurned(fresh) {
+    if (!fresh.length) return;
+    this.pageNote?.destroy();
+    const what = fresh.length === 1 ? fresh[0].title : `${fresh.length} new pages`;
+    const text = this.add
+      .text(14, 0, `${what}\nB ~ the Red Book`, {
+        fontFamily: '"Press Start 2P"',
+        fontSize: '6px',
+        color: '#f0ddb0',
+        lineSpacing: 4,
+      })
+      .setOrigin(0, 0.5);
+    const w = text.width + 22;
+    const g = this.add.graphics();
+    g.fillStyle(0x120a08, 0.86).fillRect(-4, -12, w, 24);
+    g.lineStyle(1, 0xc39a45, 0.9).strokeRect(-3.5, -11.5, w - 1, 23);
+    // A small red book with a gold clasp.
+    g.fillStyle(0x7c2720).fillRect(0, -6, 9, 12);
+    g.fillStyle(0xe8d8ab).fillRect(1, 4, 8, 1);
+    g.fillStyle(0xc39a45).fillRect(2, -4, 5, 1).fillRect(2, -2, 5, 1).fillRect(7, -1, 2, 2);
+    const note = this.add
+      .container(UI_OX - w, 14 + UI_OY, [g, text])
+      .setScrollFactor(0)
+      .setDepth(990);
+    this.pageNote = note;
+    this.tweens.add({
+      targets: note,
+      x: UI_OX + 10,
+      duration: 420,
+      ease: 'Cubic.easeOut',
+      hold: 3200,
+      yoyo: true,
+      onComplete: () => note.destroy(),
     });
   }
 

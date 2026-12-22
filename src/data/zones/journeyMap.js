@@ -51,6 +51,22 @@ export function wind(map, points, radius = 1, tile = T.FOREST_FLOOR) {
     }
   }
 }
+// Wear the ruled edges off a carved trail. Only solid cells are opened, and only
+// where every open neighbour already belongs to one run, so a frayed edge can
+// widen a way but never join two of them or slip round a story gate.
+export function fray(map, open, solid, above = 0.56, seed = 0, keep = (_x, _y) => false) {
+  const before = map.map((row) => [...row]);
+  const ring = [[0,-1],[1,-1],[1,0],[1,1],[0,1],[-1,1],[-1,0],[-1,-1]];
+  for (let y = 2; y < map.length - 2; y++) for (let x = 2; x < map[0].length - 2; x++) {
+    if (!solid.includes(map[y][x]) || keep(x, y)) continue;
+    // Judged against the trail as it was carved, so an opening never creeps on.
+    if (![[0,-1],[1,0],[0,1],[-1,0]].some(([dx, dy]) => !solid.includes(before[y+dy][x+dx]))) continue;
+    const around = ring.map(([dx, dy]) => !solid.includes(map[y+dy][x+dx]));
+    const runs = around.filter((v, i) => v && !around[(i + 7) % 8]).length;
+    if (runs !== 1 || !(around[0] || around[2] || around[4] || around[6])) continue;
+    if (smoothNoise(x + seed, y + seed * 2, 2.4) > above) map[y][x] = open;
+  }
+}
 export function cottage(map, x, y, width = 9) {
   for (let dx=0; dx<width; dx++) {
     map[y][x+dx] = dx===0 ? T.ROOF_L : dx===width-1 ? T.ROOF_R : T.ROOF;
