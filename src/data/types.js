@@ -60,6 +60,7 @@
  * @property {number} y
  * @property {string} dialogue
  * @property {string} label
+ * @property {[number, number][]} [spots] tiles it answers from, where that is more than its own (a table, a row of beds)
  * @property {(flags: Record<string, boolean>) => boolean} [when]
  */
 

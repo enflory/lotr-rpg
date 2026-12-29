@@ -83,7 +83,7 @@ export function journeyUpdate(scene, delta) {
       scene.startDialogue('forest_hollow');
   }
   if (key === 'withywindle') updateWillow(scene);
-  if (key === 'tomhouse') updateTomHouse(scene);
+  if (key === 'tomhouse') updateTomHouse(scene, delta);
   barrowUpdate(scene, delta);
 }
 

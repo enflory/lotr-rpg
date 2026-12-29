@@ -115,19 +115,25 @@ test('one visible cue guides supper, beds, dreams, tales and the Ring to a worki
           return (
             h.night.alpha * h.night.fillAlpha > 0.6 &&
             h.dream.alpha === 1 &&
-            h.blankets.every((b) => b.alpha * b.fillAlpha === 1) &&
+            h.blankets.every((b) => b.alpha === 1) &&
             [s.player, ...s.followers].every((p) => p.isCropped && p.y > 240)
           );
         }),
       ).toBe(true);
     }
     await finish(page);
-    expect(
-      await page.evaluate(() => window.__game.scene.getScene('WorldScene').journey.ring.visible),
-    ).toBe(false);
-    expect(await page.evaluate(() => window.__game.scene.getScene('WorldScene').player.alpha)).toBe(
-      1,
-    );
+    // The scene lets go where it ends: Frodo is free at once, on his own feet,
+    // and nobody has been marched off anywhere to be given back to him.
+    const after = await page.evaluate(() => {
+      const s = window.__game.scene.getScene('WorldScene');
+      return {
+        free: s.player.body.enable && !s.storyBeat && !s.dialogActive,
+        alphas: [s.player, ...s.followers].map((p) => p.alpha),
+        cropped: [s.player, ...s.followers].some((p) => p.isCropped),
+        ring: s.journey.ring.visible,
+      };
+    });
+    expect(after).toEqual({ free: true, alphas: [1, 1, 1, 1], cropped: false, ring: false });
   }
   expect(await cues(page)).toEqual([]);
   expect(await page.evaluate(() => window.__state.items.tom_song)).toBe(1);
@@ -147,6 +153,131 @@ test('one visible cue guides supper, beds, dreams, tales and the Ring to a worki
   await page.waitForFunction(() => window.__game.scene.getScene('WorldScene').zoneKey === 'downs');
   await page.keyboard.up('ArrowRight');
   expect(errors).toEqual([]);
+});
+test('a scene ends where it is played, and everyone in it faces whoever is speaking', async ({
+  page,
+}) => {
+  test.setTimeout(90000);
+  await boot(page, { houseWelcomed: true, houseSupper: true, houseNightOne: true });
+  const where = () =>
+    page.evaluate(() => {
+      const s = window.__game.scene.getScene('WorldScene'),
+        h = s.journey.house;
+      return [s.player, ...s.followers, h.tom].map((p) => ({
+        x: Math.round(p.x),
+        y: Math.round(p.y),
+        dir: p.getData('dir'),
+      }));
+    });
+  await act(page, 'house_stories');
+  const cast = await where(),
+    tom = cast.at(-1);
+  for (const p of cast.slice(0, 4)) {
+    const dx = tom.x - p.x,
+      dy = tom.y - p.y;
+    const facing =
+      Math.abs(dx) > Math.abs(dy) ? (dx < 0 ? 'left' : 'right') : dy < 0 ? 'up' : 'down';
+    expect(p.dir).toBe(facing);
+    expect(Math.hypot(dx, dy)).toBeLessThan(4 * 16);
+  }
+  await finish(page);
+  // Nobody has moved, and the Ring is asked for on the very same spot.
+  await page.waitForTimeout(400);
+  expect((await where()).map(({ x, y }) => [x, y])).toEqual(cast.map(({ x, y }) => [x, y]));
+  expect(await cues(page)).toEqual(['house_ring']);
+  await press(page);
+  await page.waitForFunction(
+    () => window.__game.scene.getScene('WorldScene').dialogKey === 'house_ring',
+  );
+  await finish(page);
+  // Walk off, and they come along, a pace at a time, and are in line soon after.
+  await page.evaluate(() => {
+    const s = window.__game.scene.getScene('WorldScene');
+    window.__leap = 0;
+    window.__turns = 0;
+    let last = s.followers.map((p) => ({ x: p.x, y: p.y, dir: p.getData('dir') })),
+      at = Date.now();
+    s.events.on('postupdate', () => {
+      const now = s.followers.map((p) => ({ x: p.x, y: p.y, dir: p.getData('dir') })),
+        ms = Math.max(17, Date.now() - at);
+      now.forEach((p, i) => {
+        // How much further than a brisk walk would have taken them in the time.
+        const moved = Math.hypot(p.x - last[i].x, p.y - last[i].y);
+        window.__leap = Math.max(window.__leap, moved - 0.16 * ms);
+        if (p.dir !== last[i].dir) window.__turns++;
+      });
+      last = now;
+      at = Date.now();
+    });
+  });
+  await page.keyboard.down('ArrowDown');
+  await page.waitForFunction(
+    () => window.__game.scene.getScene('WorldScene').player.y > 11 * 16,
+    null,
+    { timeout: 10000 },
+  );
+  await page.waitForFunction(
+    () => window.__game.scene.getScene('WorldScene').followers.every((p) => !p.getData('held')),
+    null,
+    { timeout: 5000 },
+  );
+  await page.keyboard.up('ArrowDown');
+  expect(await page.evaluate(() => window.__leap)).toBeLessThan(6);
+  // Three of them, turning at corners and not at every step.
+  expect(await page.evaluate(() => window.__turns)).toBeLessThanOrEqual(12);
+});
+test('a dream cannot be hurried past before it has shown what the words say', async ({ page }) => {
+  test.setTimeout(90000);
+  const asleep = async () => {
+    await act(page, 'house_bed'); // to the first moment at which the page may be turned
+    return page.evaluate(() => {
+      const d = window.__game.scene.getScene('WorldScene').journey.house.dream,
+        seen = (key) =>
+          d.list.filter((p) => p.texture?.key?.startsWith(key) && p.visible && p.alpha > 0.5);
+      return {
+        shown: d.alpha,
+        man: seen('dream-man').length,
+        // How much of the middle of the picture the curtain still covers.
+        veil:
+          seen('dream-rain').length +
+          seen('dream-glass').filter((p) => p.x > 60 && p.x < 260).length,
+      };
+    });
+  };
+  await boot(page, { houseWelcomed: true, houseSupper: true });
+  expect(await asleep()).toEqual({ shown: 1, man: 0, veil: 0 });
+  await boot(page, {
+    houseWelcomed: true,
+    houseSupper: true,
+    houseNightOne: true,
+    houseStories: true,
+    houseRing: true,
+  });
+  expect(await asleep()).toEqual({ shown: 1, man: 0, veil: 0 });
+});
+test('looking at the lilies moves nobody', async ({ page }) => {
+  await boot(page, { houseWelcomed: true, houseSupper: true });
+  const still = () =>
+    page.evaluate(() => {
+      const s = window.__game.scene.getScene('WorldScene');
+      return [s.player, ...s.followers].map((p) => [Math.round(p.x), Math.round(p.y)]);
+    });
+  await page.evaluate(() => {
+    const s = window.__game.scene.getScene('WorldScene'),
+      p = s.zone.interactions.find((p) => p.dialogue === 'house_lilies');
+    s.player.setPosition(p.x * 16 + 8, p.y * 16);
+    s.snapFollower();
+  });
+  await page.waitForTimeout(150);
+  const before = await still();
+  await press(page);
+  await page.waitForFunction(
+    () => window.__game.scene.getScene('WorldScene').dialogKey === 'house_lilies',
+  );
+  await page.waitForTimeout(500);
+  expect(await still()).toEqual(before);
+  await finish(page);
+  expect(await cues(page)).toEqual(['house_bed']);
 });
 test('Continue after the old Ring encounter repairs guidance and never reveals a loose Ring', async ({
   page,

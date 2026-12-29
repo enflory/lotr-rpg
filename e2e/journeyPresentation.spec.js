@@ -59,9 +59,11 @@ test('Frodo remains transparent during the Ring page and returns to normal after
     houseNightOne: true,
     houseStories: true,
   });
-  await page.evaluate(() =>
-    window.__game.scene.getScene('WorldScene').player.setPosition(14 * 16 + 8, 6 * 16),
-  );
+  await page.evaluate(() => {
+    const s = window.__game.scene.getScene('WorldScene'),
+      p = s.zone.interactions.find((p) => p.dialogue === 'house_ring');
+    s.player.setPosition(p.x * 16 + 8, p.y * 16);
+  });
   await press(page);
   await page.waitForFunction(
     () => !window.__game.scene.getScene('WorldScene').storyBeat?.busy,

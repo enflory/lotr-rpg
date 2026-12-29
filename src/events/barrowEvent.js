@@ -3,8 +3,26 @@
 // animation here is transient, so Continue replays it from its checkpoint.
 import { gameState, setFlag } from '../state/GameState.js';
 import { T } from '../data/tileTypes.js';
-import { DOWNS_REST, DOWNS_STONE, BARROW_SONG, BARROW_BREACH } from '../data/barrowLandmarks.js';
+import {
+  DOWNS_REST,
+  DOWNS_STONE,
+  BARROW_SONG,
+  BARROW_BREACH,
+  HILL_OVER,
+  HILL_LUMPKIN,
+  HILL_HERD,
+  HILL_AWAY,
+  ROAD_TOM,
+  ROAD_LUMPKIN,
+  ROAD_FRIENDS,
+  ROAD_HOME,
+  ROAD_HERD,
+} from '../data/barrowLandmarks.js';
+import { shareOut } from '../state/partyMovement.js';
 import { tween, move, walk } from './storyMotion.js';
+import { face, gesture } from './breeStoryMotion.js';
+import { createPonies, herdOver, makePony, mountPony, standAside, trot } from './ponyEvent.js';
+import { standEasy, fallIn } from './fallIn.js';
 import {
   drawDownsRelief,
   drawDownsFeatures,
@@ -20,6 +38,8 @@ const SLEEPERS = ['sam', 'pippin', 'merry'];
 // The gate stones, and the hollow beyond them where the mist takes Frodo.
 const GATE = { x: 53, y: 12 };
 const BEYOND = { x: 61, y: 9 };
+// Fatty Lumpkin's coat.
+const LUMPKIN = 0x9b8261;
 
 function actor(scene, key, x, y, scale = 1) {
   return scene.add
@@ -28,30 +48,12 @@ function actor(scene, key, x, y, scale = 1) {
     .setDepth(y * 16);
 }
 
-function pony(scene, x, y, color = 0x79533a) {
-  const g = scene.add.graphics().setDepth(y * 16);
-  const px = x * 16,
-    py = y * 16;
-  g.fillStyle(0x19201a).fillRect(px - 10, py - 6, 24, 10);
-  g.fillStyle(color)
-    .fillRect(px - 9, py - 5, 21, 8)
-    .fillRect(px + 8, py - 13, 6, 10);
-  g.fillStyle(0x302c24)
-    .fillRect(px - 7, py + 3, 3, 7)
-    .fillRect(px + 7, py + 3, 3, 7);
-  g.fillStyle(0xc8ac77).fillRect(px - 4, py - 6, 11, 7);
-  g.fillStyle(0x181c18)
-    .fillRect(px + 9, py - 15, 2, 3)
-    .fillRect(px + 13, py - 15, 2, 3);
-  g.fillStyle(0xe0d8b5).fillRect(px + 12, py - 11, 1, 1);
-  return g;
-}
-
 /* ── story beats ──────────────────────────────────────────────────────────
    Identical contract to the Willow: the beat owns the player until it ends,
    and a prompt turns the page into an action the player must choose to take. */
 function freeze(s) {
   s.journey.downs.active = true;
+  s.hintIcon.setVisible(false);
   s.player.setVelocity(0);
   s.player.body.enable = false;
   for (const p of s.followers) p.setData('held', true);
@@ -92,8 +94,11 @@ function releaseControl(s) {
     p.setData('held', held).setVisible(!held);
     if (!held) p.setAngle(0).setCrop().setAlpha(1);
   }
-  // Seed the trail from the visible formation rather than snapping anyone.
-  s.trail = [s.player, ...s.followers].map((p) => ({ x: p.x, y: p.y }));
+  // Seed the trail from the visible formation rather than snapping anyone. On
+  // the Road they are standing about, and come along when he walks on.
+  if (d.road) standEasy(s);
+  else if (!d.stood) s.trail = [s.player, ...s.followers].map((p) => ({ x: p.x, y: p.y }));
+  d.stood = false;
   s.cameras.main.startFollow(s.player, true, 0.08, 0.08);
 }
 // Who is out of sight, by flag alone — the single source of truth for both
@@ -472,10 +477,6 @@ export function createBarrowhill(s) {
   b.blades = drawBarrowhillScenery(s, !f.barrowBlades);
   b.tom = actor(s, 'tom', 27, 17, 1.15).setVisible(!f.poniesRecovered);
   b.leading = !!f.poniesRecovered;
-  // Tom whistles the ponies up over the shoulder of the hill during
-  // `barrow_ponies`; until he has, there are no ponies standing on this hill.
-  b.ponies = [];
-  refreshBarrowhill(s);
   // Straight out of the barrow: the three of them are still lying on the turf.
   // Keyed off its own flag, because any checkpoint taken on this hill before
   // the blades — examining the mound, say — would otherwise replay the waking.
@@ -496,9 +497,9 @@ function refreshBarrowhill(s) {
   const b = s.journey.downs,
     f = gameState.flags;
   b.blades?.setVisible(!f.barrowBlades);
-  if (f.poniesRecovered && !b.ponies.length)
-    for (let i = 0; i < 6; i++)
-      b.ponies.push(pony(s, 30 + i * 1.7, 20, i === 5 ? 0x9b8261 : 0x70513d));
+  // They came over the hill while Tom was speaking. If that went wrong, the five
+  // of them are found with the company all the same.
+  if (f.poniesRecovered && !s.journey.ponies) createPonies(s);
 }
 
 export function updateBarrowhill(s) {
@@ -507,7 +508,18 @@ export function updateBarrowhill(s) {
   if (gameState.flags.poniesRecovered && !b.leading && !s.dialogActive && !s.storyBeat) {
     b.leading = true;
     // Same skipping walk as the Willow, with control left in the player's hands.
-    walk(s, b.tom, 41, 21, 90).then(() => b.tom.setVisible(false));
+    // On over the edge of the map, and only then out of the scene: he is still in
+    // plain view on the last tile of it. Lumpkin goes at his heels.
+    (async () => {
+      for (const [x, y] of HILL_AWAY) await move(s, b.tom, at(x, y), 90);
+      b.tom.setVisible(false);
+    })();
+    if (b.lumpkin)
+      s.time.delayedCall(750, async () => {
+        const way = HILL_AWAY.slice(1).map(([x, y]) => at(x, y));
+        await trot(s, b.lumpkin, way, 90, 'Linear');
+        b.lumpkin.setVisible(false);
+      });
   }
   if (b.active && !s.dialogActive) releaseControl(s);
   if (b.rising && !b.woke && !s.dialogActive) {
@@ -541,14 +553,112 @@ export function updateBarrowhill(s) {
   }
 }
 
-export function createEastroad(s) {
-  s.journey.downs = /** @type {any} */ ({ active: false, road: true });
-  s.journey.downs.tom = actor(s, 'tom', 14, 10, 1.15);
+/** Tom whistles, and up they come over the shoulder of the hill. The same ponies
+    go on with the company afterwards: nothing is put there when the talk closes. */
+function hillBeats(s, key, page, f) {
+  const b = s.journey.downs;
+  if (key !== 'barrow_ponies' || page || !f.barrowBlades || f.poniesRecovered) return;
+  beat(s, async () => {
+    // The hobbits only turn to look, so the line they stand in is kept.
+    b.stood = true;
+    face(b.tom, 'up');
+    sfx.whistle();
+    await gesture(s, b.tom);
+    for (const p of [s.player, ...s.followers]) face(p, 'up');
+    s.lastDir = 'up';
+    const [start, ...rest] = [...HILL_OVER, HILL_LUMPKIN].map(([x, y]) => at(x, y));
+    b.lumpkin = makePony(s, start.x, start.y, LUMPKIN, false);
+    await Promise.all([
+      trot(s, b.lumpkin, rest, 112, 'Linear').then(() => {
+        b.lumpkin.scaleX = -1;
+        face(b.tom, 'right');
+      }),
+      herdOver(s, HILL_OVER, HILL_HERD),
+    ]);
+  });
 }
-export function updateEastroad(s) {
+
+/* ── the farewell at the Road ─────────────────────────────────────────────*/
+export function createEastroad(s) {
+  const b = (s.journey.downs = /** @type {any} */ ({ active: false, road: true, tom: null }));
+  // Once he has gone home he is not here at all, on this visit or any other.
+  if (gameState.flags.chapter3Complete) return;
+  b.tom = actor(s, 'tom', ROAD_TOM.x, ROAD_TOM.y, 1.15).setData('key', 'tom');
+  face(b.tom, 'down');
+  b.lumpkin = makePony(s, ROAD_LUMPKIN.x * 16 + 8, ROAD_LUMPKIN.y * 16 + 4, LUMPKIN, false);
+  b.lumpkin.scaleX = -1;
+}
+export function updateEastroad(s, delta) {
   const b = s.journey.downs;
   if (b.active && !s.dialogActive) releaseControl(s);
-  b.tom.setVisible(!gameState.flags.chapter3Complete);
+  // Whatever became of the page it belongs to, he rides: he never just vanishes.
+  if (gameState.flags.chapter3Complete && b.tom && !b.riding) rideHome(s);
+  fallIn(s, delta);
+}
+/** Up on Lumpkin's back and away west along the Road, singing. */
+async function rideHome(s) {
+  const b = s.journey.downs,
+    { tom, lumpkin } = b;
+  b.riding = true;
+  const side = { x: lumpkin.x + 17, y: lumpkin.y - 4 };
+  await move(s, tom, side, 95);
+  face(tom, 'left');
+  await tween(s, tom, { x: lumpkin.x + 1, y: lumpkin.y - 20 }, 240);
+  tom.setVisible(false);
+  mountPony(s, lumpkin, 'tom', { cloth: 0x2875aa, boot: 0xedd04e });
+  b.mounted = true;
+  const song = s.time.addEvent({ delay: 430, loop: true, callback: () => note(s, lumpkin) });
+  const home = ROAD_HOME.map(([x, y]) => ({ x: x * 16 + 8, y: y * 16 + 4 }));
+  trot(s, lumpkin, home, 74, 'Linear').then(() => {
+    song.remove();
+    lumpkin.setVisible(false);
+    b.gone = true;
+  });
+}
+/** A note of whatever he is singing, going up behind him on the air. */
+function note(s, from) {
+  const g = s.add.graphics({ x: from.x + 4, y: from.y - 30 }).setDepth(890);
+  const pair = Math.floor(s.time.now / 430) % 3 === 0;
+  g.fillStyle(0x3a2c12, 1).fillRect(1, -1, 3, 8).fillRect(-2, 4, 6, 4);
+  g.fillStyle(0xf6dc86, 1).fillRect(2, 0, 1, 6).fillRect(-1, 5, 4, 2);
+  if (pair) {
+    g.fillStyle(0x3a2c12, 1).fillRect(3, -2, 6, 4).fillRect(6, -1, 3, 8).fillRect(3, 4, 6, 4);
+    g.fillStyle(0xf6dc86, 1).fillRect(2, -1, 6, 2).fillRect(7, 0, 1, 6).fillRect(4, 5, 4, 2);
+  } else g.fillStyle(0xf6dc86, 1).fillRect(3, 0, 2, 1).fillRect(4, 1, 1, 2);
+  s.tweens.add({
+    targets: g,
+    x: g.x + 16,
+    y: g.y - 22,
+    alpha: 0,
+    duration: 1500,
+    ease: 'Sine.easeOut',
+    onComplete: () => g.destroy(),
+  });
+}
+function roadBeats(s, key, page, f) {
+  const b = s.journey.downs;
+  if (key !== 'road_farewell' || !f.poniesRecovered || f.chapter3Complete) return;
+  if (page === 0)
+    beat(s, async () => {
+      // Drawn up before him, where all four can see him and he them.
+      const marks = shareOut(s.zone.map, s.followers, ROAD_FRIENDS);
+      const go = async (p, [x, y]) => {
+        if (Math.hypot(p.x - x * 16 - 8, p.y - y * 16) > 1) await walk(s, p, x, y, 60);
+        face(p.setDepth(p.y), 'up');
+      };
+      await Promise.all([
+        go(s.player, [ROAD_TOM.x, ROAD_TOM.y + 2]),
+        ...s.followers.map((p, i) => go(p, marks[i])),
+        standAside(s, ROAD_HERD),
+      ]);
+    });
+  else if (page === 1) beat(s, () => gesture(s, b.tom));
+  else
+    beat(s, async () => {
+      await rideHome(s);
+      for (const p of [s.player, ...s.followers]) face(p, 'right');
+      s.lastDir = 'right';
+    });
 }
 
 export function barrowCreate(s) {
@@ -564,7 +674,7 @@ export function barrowUpdate(s, delta) {
   if (s.zoneKey === 'downs') updateDowns(s, delta);
   if (s.zoneKey === 'barrow') updateBarrow(s, delta);
   if (s.zoneKey === 'barrowhill') updateBarrowhill(s);
-  if (s.zoneKey === 'eastroad') updateEastroad(s);
+  if (s.zoneKey === 'eastroad') updateEastroad(s, delta);
 }
 
 /* ── the beats ────────────────────────────────────────────────────────────
@@ -827,6 +937,8 @@ export function barrowDialogue(s) {
     page = s.dialogIndex,
     f = gameState.flags;
   if (s.zoneKey === 'downs') downsBeats(s, key, page, f);
+  if (s.zoneKey === 'barrowhill') hillBeats(s, key, page, f);
+  if (s.zoneKey === 'eastroad') roadBeats(s, key, page, f);
   if (s.zoneKey === 'barrow') {
     d.songCue.setVisible(false);
     d.songLabel.setVisible(false);

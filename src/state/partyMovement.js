@@ -63,3 +63,34 @@ export function trailPosition(points, distance) {
   }
   return points.at(-1);
 }
+
+/**
+ * Who takes which place, so that they walk as little as possible between them
+ * and nobody laps the table to reach a seat that a friend was standing beside.
+ * Squared, because one long walk looks odder than two short ones.
+ * @param {number[][]} map
+ * @param {Point[]} people sprite centres
+ * @param {[number, number][]} places tiles, at least as many as there are people
+ * @returns {[number, number][]} a place for each of the people, in their order
+ */
+export function shareOut(map, people, places) {
+  const cost = people.map((p) =>
+    places.map(([x, y]) => {
+      const steps = findWalkablePath(map, p, (tx, ty) => tx === x && ty === y).length;
+      return steps ? (steps - 1) ** 2 : 1e6;
+    }),
+  );
+  let best = { total: Infinity, pick: /** @type {number[]} */ ([]) };
+  const tryFrom = (i, pick, total) => {
+    if (total >= best.total) return;
+    if (i === people.length) {
+      best = { total, pick };
+      return;
+    }
+    places.forEach((_, n) => {
+      if (!pick.includes(n)) tryFrom(i + 1, [...pick, n], total + cost[i][n]);
+    });
+  };
+  tryFrom(0, [], 0);
+  return best.pick.map((n) => places[n]);
+}

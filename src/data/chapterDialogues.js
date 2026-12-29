@@ -392,7 +392,8 @@ export const CHAPTER_DIALOGUES = {
         when: (f) => !f.houseNightOne,
         lines: [
           'On the first night Frodo dreams of a\ntall tower and an old man on it. Great\nwings come out of the dark for him.',
-          'Pippin hears willow-fingers at the pane,\nMerry dreams of water, and Sam sleeps\nlike a log. Morning comes with rain.',
+          'Pippin hears willow-fingers at the pane,\nand Merry dreams of water rising. Sam,\nso far as he knows, sleeps like a log.',
+          'Morning comes grey, with rain pattering\non the roof. There will be no setting\nout today, and nobody is sorry for it.',
         ],
         set: 'houseNightOne',
         objective: "Listen to Tom's stories while the rain falls",
@@ -782,9 +783,11 @@ export const CHAPTER_DIALOGUES = {
   },
   road_dike: {
     name: 'The Old Dike',
+    // Read before Tom's farewell or after it, so he is remembered here and not
+    // spoken of as if he were standing by.
     lines: [
-      'A deep dike and a steep green wall lie\nbetween the downs and the Road. It was\nonce the edge of a kingdom, says Tom.',
-      'Some old grief belongs to it. Tom looks\naway, and will not tell it.',
+      'A deep dike and a steep green wall lie\nbetween the downs and the Road. It was\nonce the edge of a kingdom.',
+      'So Tom told you, on the way down from\nthe hills. Some old grief belongs to it:\nhe looked away, and would say no more.',
     ],
   },
   road_east: {
