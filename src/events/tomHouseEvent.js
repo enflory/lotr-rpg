@@ -1,169 +1,370 @@
+// The stay in Tom's house: seven scenes, each played where it belongs and left
+// where it ends. Nobody is marched back to a mark afterwards. The hosts are
+// always standing where the next thing will happen (houseMarks.js), and the
+// companions fall in behind Frodo when he walks off (fallIn.js).
 import { gameState, setObjective } from '../state/GameState.js';
 import { nextHouseBeat, houseObjective } from '../state/tomHouseProgress.js';
-import { tween, move, walk } from './storyMotion.js';
+import { shareOut } from '../state/partyMovement.js';
+import {
+  HOUSE_BEDS,
+  BED_ROW,
+  HOUSE_SCENES,
+  HOUSE_TABLE,
+  bedside,
+  hostsAt,
+} from '../data/houseMarks.js';
+import { drawSleeper } from '../art/houseScenery.js';
+import { openDream } from '../art/dreams.js';
+import { tween, move, walk, halt } from './storyMotion.js';
+import { face, gesture, pause } from './breeStoryMotion.js';
+import { standEasy, fallIn } from './fallIn.js';
 
-const pause = (s, ms) => new Promise((resolve) => s.time.delayedCall(ms, resolve));
 const party = (s) => [s.player, ...s.followers];
-const actor = (s, key, x, y) =>
-  s.add
+const DUSK = 0.18;
+const NIGHT = 0.72;
+
+/* ── who stands where ────────────────────────────────── */
+function host(s, key, { at: [x, y], dir }) {
+  const p = s.add
     .sprite(x * 16 + 8, y * 16, key, 1)
     .setData('key', key)
     .setScale(1.15)
     .setDepth(y * 16);
+  face(p, dir);
+  return p;
+}
+/** The way from one person to another, as a facing. */
+function toward(p, q) {
+  const dx = q.x - p.x,
+    dy = q.y - p.y;
+  return Math.abs(dx) > Math.abs(dy) ? (dx < 0 ? 'left' : 'right') : dy < 0 ? 'up' : 'down';
+}
+/** Go to a tile and look the right way there. Someone already on it only turns. */
+async function go(s, p, [x, y], look, speed = 95) {
+  if (Math.hypot(p.x - (x * 16 + 8), p.y - y * 16) > 1) await walk(s, p, x, y, speed);
+  p.setDepth(p.y);
+  if (look) face(p, typeof look === 'string' ? look : toward(p, look));
+}
+/** Send the hosts to where they will next be wanted, while the player walks about. */
+function settleHosts(s) {
+  const h = s.journey.house,
+    posts = hostsAt(gameState.flags);
+  for (const key of ['tom', 'goldberry']) {
+    halt(s, h[key]);
+    go(s, h[key], posts[key].at, posts[key].dir, 105);
+  }
+}
+/** The same, without the walk: they were up before anyone else was. */
+function placeHosts(s, posts) {
+  const h = s.journey.house;
+  for (const key of ['tom', 'goldberry']) {
+    halt(s, h[key]);
+    const { at, dir } = posts[key];
+    h[key].setPosition(at[0] * 16 + 8, at[1] * 16).setDepth(at[1] * 16);
+    face(h[key], dir);
+  }
+}
+/** Frodo takes the place nearest to him, and his friends share out the others. */
+function places(s, spots) {
+  const [mine] = shareOut(s.zone.map, [s.player], spots);
+  const rest = spots.filter((p) => p !== mine);
+  return [mine, ...shareOut(s.zone.map, s.followers, rest)];
+}
+
+/* ── holding and letting go ──────────────────────────── */
 function lock(s) {
+  const h = s.journey.house;
   s.player.setVelocity(0);
   s.player.body.enable = false;
-  party(s).forEach((p) => p.setData('held', true));
+  for (const p of party(s)) {
+    p.setData('held', true);
+    // Whoever was in mid-stride stops there, rather than marching on the spot.
+    if (p.anims.currentAnim?.key.includes('-walk-'))
+      p.play(p.anims.currentAnim.key.replace('-walk-', '-idle-'));
+  }
   s.hintIcon.setVisible(false);
   s.journey.markers.forEach(({ dot }) => dot.setVisible(false));
-  s.journey.house.cue.setVisible(false);
-  s.journey.house.cueText.setVisible(false);
+  h.cue.setVisible(false);
+  h.cueText.setVisible(false);
   s.cameras.main.stopFollow();
 }
 function beat(s, run) {
   lock(s);
   const b = { busy: true };
   s.storyBeat = b;
-  run().then(() => {
-    if (s.storyBeat === b) b.busy = false;
-  });
+  run()
+    // A broken tableau must never freeze the stay: let the page carry on.
+    .catch((err) => console.error('house beat failed', err))
+    .then(() => {
+      if (s.storyBeat === b) b.busy = false;
+    });
 }
-function focus(s, x, y) {
-  s.cameras.main.pan(x * 16, y * 16, 1000, 'Sine.easeInOut');
+/** Bring a tile to the middle of what the dialogue panel leaves clear. */
+function look(s, x, y) {
+  s.cameras.main.pan(x * 16 + 8, y * 16 + 28, 900, 'Sine.easeInOut');
 }
-async function gather(s) {
-  const spots = [
-    [17, 12],
-    [16, 12],
-    [15, 12],
-    [14, 12],
-  ];
-  await Promise.all(party(s).map((p, i) => walk(s, p, ...spots[i], 95)));
-}
-async function hearth(s) {
+function release(s) {
   const h = s.journey.house;
-  focus(s, 13, 8);
-  await Promise.all([
-    ...party(s).map((p, i) => walk(s, p, 10 + i * 2, 6, 90)),
-    walk(s, h.tom, 8, 5, 100),
-    walk(s, h.goldberry, 20, 6, 90),
-  ]);
-  party(s).forEach((p) => p.play(`${p.getData('key') || 'frodo'}-idle-left`));
-  h.tom.play('tom-idle-right');
-}
-async function supper(s) {
-  const h = s.journey.house;
-  focus(s, 13, 9);
-  const seats = [
-    [10, 11, 'up'],
-    [13, 11, 'up'],
-    [16, 11, 'up'],
-    [10, 7, 'down'],
-    [13, 7, 'down'],
-    [16, 7, 'down'],
-  ];
-  await Promise.all(
-    [...party(s), h.tom, h.goldberry].map(async (p, i) => {
-      const [x, y, dir] = seats[i];
-      await walk(s, p, x, y, 95);
-      p.play(`${p.getData('key') || 'frodo'}-idle-${dir}`);
-      await tween(s, p, { y: p.y + (i < 3 ? -4 : 6) }, 300);
-      p.setCrop(0, 0, 16, 19);
-    }),
-  );
-}
-function paintDream(s, second) {
-  const h = s.journey.house,
-    g = h.dream;
-  g.clear();
-  const r = (x, y, w, hh, c) => g.fillStyle(c).fillRect(348 + x, 264 + y, w, hh);
-  r(-2, -2, 268, 110, 0xb7aa79);
-  r(0, 0, 264, 106, second ? 0xabc5b5 : 0x25384b);
-  if (second) {
-    r(0, 50, 264, 56, 0x5d8752);
-    r(0, 65, 264, 41, 0x759b56);
-    for (let i = 0; i < 8; i++) r(i * 37, 53 + (i % 3) * 7, 46, 12, 0x91ac67);
-    r(205, 16, 20, 20, 0xe8dca2);
-    r(200, 21, 30, 10, 0xe8dca2);
-    r(0, 87, 264, 19, 0x99b273);
-  } else {
-    for (let i = 0; i < 16; i++) r((i * 47) % 264, 10 + ((i * 17) % 42), 2, 1, 0xc5ccba);
-    r(96, 29, 42, 77, 0x151e2b);
-    r(99, 24, 7, 9, 0x151e2b);
-    r(113, 24, 7, 9, 0x151e2b);
-    r(128, 24, 7, 9, 0x151e2b);
-    r(116, 14, 5, 10, 0x879a9a);
-    r(114, 24, 9, 4, 0x6a8287);
-    r(119, 31, 2, 70, 0x394c59);
-    r(0, 94, 264, 12, 0x1a2935);
-  }
-  h.dreamVeil.setVisible(second).setAlpha(0.7);
-  h.wings.setVisible(!second).setPosition(375, 295);
-  if (!second)
-    s.tweens.add({ targets: h.wings, x: 590, y: 278, duration: 3500, ease: 'Sine.easeInOut' });
-  else s.tweens.add({ targets: h.dreamVeil, alpha: 0, duration: 3000 });
-}
-async function sleep(s) {
-  const h = s.journey.house;
-  focus(s, 11, 14);
-  await Promise.all(
-    party(s).map(async (p, i) => {
-      p.setCrop();
-      await walk(s, p, 5 + i * 3, 14, 90);
-      p.play(`${p.getData('key') || 'frodo'}-idle-down`);
-      await move(s, p, { x: (5 + i * 3) * 16 + 8, y: 15 * 16 + 3 }, 60);
-      p.setCrop(0, 0, 16, 12);
-      await tween(s, h.blankets[i], { alpha: 1 }, 350);
-    }),
-  );
-  await tween(s, h.night, { alpha: 0.72 }, 1100);
-  await pause(s, 650);
-  paintDream(s, h.secondNight);
-  await tween(s, h.dream, { alpha: 1 }, 1000);
-}
-async function wake(s) {
-  const h = s.journey.house;
-  await tween(s, [h.dream, h.wings, h.dreamVeil], { alpha: 0 }, 900);
-  await tween(s, h.night, { alpha: 0 }, 1200);
-  await Promise.all(
-    party(s).map(async (p, i) => {
-      await tween(s, h.blankets[i], { alpha: 0 }, 400);
-      p.setCrop();
-      await move(s, p, { x: (5 + i * 3) * 16 + 8, y: 14 * 16 }, 60);
-    }),
-  );
-}
-async function closeBeat(s) {
-  const h = s.journey.house;
-  h.closing = true;
-  lock(s);
-  s.storyBeat = { busy: true };
   s.journey.ring.setVisible(false).setAlpha(0);
-  s.player.setData('cinematicAlpha', null).setAlpha(1);
-  [...party(s), h.tom, h.goldberry].forEach((p) => p.setCrop());
-  // Walk out of the tableau before handing the party back to the player.
-  await Promise.all([gather(s), walk(s, h.tom, 7, 5, 110), walk(s, h.goldberry, 21, 7, 90)]);
+  s.player.setData('cinematicAlpha', null);
+  for (const p of party(s)) p.setAlpha(1).setAngle(0).setDepth(p.y);
+  // He goes on looking the way the scene left him looking.
+  s.lastDir = s.player.getData('dir') ?? s.lastDir;
+  s.player.setData('held', false);
   s.player.body.reset(s.player.x, s.player.y);
   s.player.body.enable = true;
-  party(s).forEach((p) => p.setData('held', false));
-  s.trail = party(s).map((p) => ({ x: p.x, y: p.y }));
+  standEasy(s);
   s.cameras.main.startFollow(s.player, true, 0.08, 0.08);
+  settleHosts(s);
   h.active = false;
   h.closing = false;
   s.storyBeat = null;
   refresh(s);
+}
+async function closeBeat(s) {
+  const h = s.journey.house;
+  // Only the supper leaves anyone sitting down.
+  if (!h.seated) return release(s);
+  h.closing = true;
+  lock(s);
+  s.storyBeat = { busy: true };
+  await rise(s);
+  release(s);
   s.checkpoint();
 }
+
+/* ── the scenes ──────────────────────────────────────── */
+/** Gather round whoever is speaking: everyone on a mark of their own, facing them. */
+async function gather(s, scene) {
+  const h = s.journey.house,
+    who = h[scene.host];
+  halt(s, who);
+  const [x, y] = scene.stands.at,
+    there = { x: x * 16 + 8, y: y * 16 };
+  look(s, (x + scene.frodo[0]) / 2, (y + scene.frodo[1]) / 2);
+  const marks = shareOut(s.zone.map, s.followers, scene.friends);
+  await Promise.all([
+    go(s, who, scene.stands.at, scene.stands.dir),
+    go(s, s.player, scene.frodo, there),
+    ...s.followers.map((p, i) => go(s, p, marks[i], there)),
+  ]);
+}
+
+async function supper(s) {
+  const h = s.journey.house;
+  look(s, 12.5, 8.5);
+  halt(s, h.tom);
+  halt(s, h.goldberry);
+  const spots = HOUSE_TABLE.hobbits;
+  const taken = places(
+    s,
+    spots.map((p) => p.at),
+  );
+  const sit = async (p, { at, dir }) => {
+    await go(s, p, at, dir);
+    await tween(s, p, { y: p.y + 6 }, 260);
+    p.setCrop(0, 0, 16, 19);
+  };
+  h.seated = true;
+  await Promise.all([
+    sit(h.tom, HOUSE_TABLE.tom),
+    sit(h.goldberry, HOUSE_TABLE.goldberry),
+    ...party(s).map((p, i) =>
+      sit(
+        p,
+        spots.find((q) => q.at === taken[i]),
+      ),
+    ),
+  ]);
+}
+async function rise(s) {
+  const h = s.journey.house;
+  h.seated = false;
+  await Promise.all(
+    [...party(s), h.tom, h.goldberry].map(async (p) => {
+      p.setCrop();
+      // Straight back from the board: a step out on this side, up on the other.
+      const near = p.y > 9 * 16;
+      await tween(s, p, { y: near ? 11 * 16 : 7 * 16 }, near ? 380 : 260);
+      p.setDepth(p.y);
+      if (near) face(p, 'down');
+    }),
+  );
+}
+
+async function sleep(s, second) {
+  const h = s.journey.house;
+  look(s, 9.5, 14);
+  const beds = HOUSE_BEDS.map(bedside);
+  const taken = places(s, beds);
+  h.sleepers = party(s).map((p, i) => ({ p, bed: HOUSE_BEDS[beds.indexOf(taken[i])] }));
+  await Promise.all(
+    h.sleepers.map(async ({ p, bed }) => {
+      await go(s, p, bedside(bed), 'left');
+      p.setDepth(BED_ROW * 16 + 20);
+      await tween(s, p, { x: bed * 16 + 8, y: BED_ROW * 16 + 3 }, 420);
+      face(p, 'down');
+      p.setCrop(0, 0, 16, 12);
+      await tween(s, h.blankets[HOUSE_BEDS.indexOf(bed)], { alpha: 1 }, 300);
+    }),
+  );
+  await Promise.all([
+    tween(s, h.night, { alpha: NIGHT }, 1100),
+    tween(s, [h.tom, h.goldberry], { alpha: 0 }, 900),
+  ]);
+  h.dream?.destroy();
+  h.dream = openDream(s, second ? 'country' : 'tower');
+  h.dream.play();
+  // The page is not to be turned until the dream has shown what the words say:
+  // the old man carried off, or the grey veil drawn back from the green land.
+  await Promise.all([tween(s, h.dream, { alpha: 1 }, 800), pause(s, h.dream.shown)]);
+}
+/** The others' night: Pippin and Merry toss and turn, and Sam does not. */
+async function stir(s) {
+  const h = s.journey.house;
+  await tween(s, h.dream, { alpha: 0 }, 900);
+  h.dream.stop();
+  for (const key of ['pippin', 'merry']) {
+    const p = s.followers.find((q) => q.getData('key') === key);
+    if (p) await tween(s, p, { x: p.x + 1, angle: 5, yoyo: true, repeat: 1 }, 170);
+  }
+}
+async function wake(s, posts) {
+  const h = s.journey.house;
+  if (h.dream.alpha) await tween(s, h.dream, { alpha: 0 }, 900);
+  h.dream.stop();
+  placeHosts(s, posts);
+  for (const p of [h.tom, h.goldberry]) p.setAlpha(1);
+  await tween(s, h.night, { alpha: 0 }, 1200);
+  await Promise.all(
+    h.sleepers.map(async ({ p, bed }, i) => {
+      await pause(s, i * 110);
+      await tween(s, h.blankets[HOUSE_BEDS.indexOf(bed)], { alpha: 0 }, 260);
+      p.setCrop();
+      const [x, y] = bedside(bed);
+      await move(s, p, { x: x * 16 + 8, y: y * 16 }, 70);
+      p.setDepth(p.y);
+      face(p, 'down');
+    }),
+  );
+}
+
+/* The Ring, handed to and fro. It is a prop of the page and never of the flags. */
+const inHand = (p, side) => ({ x: p.x + side * 7, y: p.y + 2 });
+async function showRing(s) {
+  const h = s.journey.house,
+    ring = s.journey.ring;
+  await gather(s, HOUSE_SCENES.house_ring);
+  const from = inHand(s.player, -1);
+  ring.setPosition(from.x, from.y).setStrokeStyle(1, 0xebcc59).setVisible(true).setAlpha(1);
+  await tween(s, ring, inHand(h.tom, 1), 800);
+  // Up to his bright blue eye...
+  await tween(s, ring, { x: h.tom.x + 3, y: h.tom.y - 7 }, 420);
+  ring.setStrokeStyle(1, 0x7ec4ff);
+  await tween(s, ring, { scale: 1.7, yoyo: true }, 300);
+  ring.setStrokeStyle(1, 0xebcc59);
+  // ...and on to his finger, and there he still is.
+  await tween(s, ring, { ...inHand(h.tom, 1), scale: 0.5 }, 380);
+  ring.setVisible(false);
+  await gesture(s, h.tom);
+}
+async function tryRing(s) {
+  const h = s.journey.house,
+    ring = s.journey.ring;
+  // Spun up in the air, and gone.
+  ring
+    .setPosition(h.tom.x + 7, h.tom.y - 2)
+    .setVisible(true)
+    .setScale(1)
+    .setAlpha(1);
+  await tween(s, ring, { y: h.tom.y - 24 }, 360);
+  await tween(s, ring, { scale: 2.4, alpha: 0 }, 160);
+  await gesture(s, h.tom);
+  // Then it is in his hand after all, and he is holding it out.
+  const from = inHand(h.tom, 1);
+  ring.setPosition(from.x, from.y).setScale(1).setAlpha(1);
+  await tween(s, ring, inHand(s.player, -1), 700);
+  ring.setVisible(false);
+  s.player.setData('cinematicAlpha', 0.25);
+  await tween(s, s.player, { alpha: 0.25 }, 600);
+  // His friends look about for him. Tom has no need to.
+  const lost = { sam: 'down', pippin: 'right', merry: 'left' };
+  for (const p of s.followers) {
+    face(p, lost[p.getData('key')] ?? 'down');
+    await pause(s, 130);
+  }
+  face(h.tom, toward(h.tom, s.player));
+}
+async function putAway(s) {
+  const h = s.journey.house;
+  s.player.setData('cinematicAlpha', null);
+  await tween(s, s.player, { alpha: 1 }, 500);
+  for (const p of s.followers) face(p, toward(p, s.player));
+  await tween(s, h.night, { alpha: DUSK }, 700);
+}
+
+/** @type {Record<string, ((s: any, h: any) => Promise<any>)[]>} one entry to a page */
+const SCENES = {
+  house_welcome: [
+    (s) => gather(s, HOUSE_SCENES.house_welcome),
+    async (s, h) => {
+      // A hand held out towards the board, and four hobbits looking along it.
+      face(h.goldberry, 'left');
+      await gesture(s, h.goldberry);
+      for (const p of party(s)) face(p, 'left');
+    },
+  ],
+  house_supper: [
+    supper,
+    (s, h) => Promise.all([gesture(s, h.tom), tween(s, h.night, { alpha: DUSK }, 900)]),
+  ],
+  house_stories: [
+    (s) => gather(s, HOUSE_SCENES.house_stories),
+    (s, h) => gesture(s, h.tom),
+    (s) => gesture(s, s.player),
+  ],
+  house_ring: [showRing, tryRing, putAway],
+  house_farewell: [
+    (s) => gather(s, HOUSE_SCENES.house_farewell),
+    (s, h) => gesture(s, h.tom),
+    (s, h) => gesture(s, h.tom),
+    async (s, h) => {
+      await gesture(s, s.player);
+      await gesture(s, h.tom);
+    },
+    async () => {},
+  ],
+};
+const NIGHTS = {
+  first: [
+    (s) => sleep(s, false),
+    stir,
+    (s, h) => {
+      h.rain.forEach((p) => p.setVisible(true));
+      return wake(s, hostsAt({ houseNightOne: true }));
+    },
+  ],
+  second: [(s) => sleep(s, true), (s) => wake(s, hostsAt({ houseRested: true }))],
+};
+
+/* ── the room itself ─────────────────────────────────── */
 function refresh(s) {
   const h = s.journey.house,
     f = gameState.flags,
     next = nextHouseBeat(f);
   const p = s.zone.interactions.find((p) => p.dialogue === next);
   setObjective(houseObjective(f));
-  h.cue.setVisible(!!p);
+  // The pointer hangs over whoever is waiting to be spoken to, or over the
+  // table and the beds; and gives way to the bubble once Frodo is close enough.
+  const who = h[HOUSE_SCENES[next]?.host];
+  const near = !!p && s.hintIcon.visible && s.hintIcon.owner === p;
+  h.cue.setVisible(!!p && !near);
   h.cueText.setVisible(!!p);
   if (p) {
-    h.cue.setPosition(p.x * 16 + 8, p.y * 16 - 13);
+    const x = who ? who.x : p.x * 16 + 8,
+      y = who ? (who.getData('ground')?.y ?? who.y) - 24 : p.y * 16 - 13;
+    h.cue.setPosition(x, y);
+    if (near && who) s.hintIcon.setPosition(x, y);
     h.cueText.setText(
       `NEXT · ${p.dialogue === 'house_bed' && f.houseRing ? 'The second night' : p.label}`,
     );
@@ -173,7 +374,7 @@ function refresh(s) {
     f.houseRested || f.learnedSong
       ? 0
       : f.houseRing || (f.houseSupper && !f.houseNightOne)
-        ? 0.18
+        ? DUSK
         : 0,
   );
   h.rain.forEach((p) =>
@@ -181,8 +382,9 @@ function refresh(s) {
   );
 }
 export function createTomHouse(s) {
-  const tom = actor(s, 'tom', 7, 5),
-    goldberry = actor(s, 'goldberry', 21, 7);
+  const posts = hostsAt(gameState.flags);
+  const tom = host(s, 'tom', posts.tom),
+    goldberry = host(s, 'goldberry', posts.goldberry);
   const night = s.add
     .rectangle(480, 360, 320, 240, 0x142340, 1)
     .setAlpha(0)
@@ -202,20 +404,7 @@ export function createTomHouse(s) {
     .setStrokeStyle(1, 0xebcc59)
     .setDepth(850)
     .setVisible(false);
-  const blankets = party(s).map((_, i) =>
-    s.add
-      .rectangle((5 + i * 3) * 16 + 8, 15 * 16 + 7, 13, 12, 0x798776, 1)
-      .setAlpha(0)
-      .setDepth(280),
-  );
-  const dream = s.add.graphics().setScrollFactor(0).setDepth(900).setAlpha(0);
-  const dreamVeil = s.add
-    .rectangle(480, 317, 264, 106, 0xc1c7c3, 1)
-    .setAlpha(0)
-    .setScrollFactor(0)
-    .setDepth(902);
-  const wings = s.add.graphics().setScrollFactor(0).setDepth(901).setVisible(false);
-  wings.fillStyle(0x99a8a4).fillRect(-8, 0, 16, 2).fillRect(-12, -2, 7, 2).fillRect(5, -2, 7, 2);
+  const blankets = HOUSE_BEDS.map((bed) => drawSleeper(s, bed, BED_ROW));
   const cue = s.add
     .text(0, 0, '▼', { fontFamily: '"Press Start 2P"', fontSize: '7px', color: '#f2d782' })
     .setOrigin(0.5)
@@ -237,69 +426,32 @@ export function createTomHouse(s) {
     night,
     rain,
     blankets,
-    dream,
-    dreamVeil,
-    wings,
+    dream: null,
+    sleepers: [],
     cue,
     cueText,
+    seated: false,
     active: false,
     closing: false,
   };
   refresh(s);
 }
-export function updateTomHouse(s) {
+export function updateTomHouse(s, delta) {
   const h = s.journey.house;
   if (h.active) {
     if (!s.dialogActive && !h.closing) closeBeat(s);
     return;
   }
+  fallIn(s, delta);
   refresh(s);
 }
 export function tomHouseDialogue(s) {
   const h = s.journey.house,
-    key = s.dialogKey,
-    page = s.dialogIndex;
-  if (!key.startsWith('house_')) return;
+    f = gameState.flags,
+    key = s.dialogKey;
+  // Anything else in the room is only to be looked at, and moves nobody.
+  if (key !== nextHouseBeat(f)) return;
+  const pages = key === 'house_bed' ? NIGHTS[f.houseNightOne ? 'second' : 'first'] : SCENES[key];
   h.active = true;
-  if (page === 0) h.secondNight = !!gameState.flags.houseNightOne;
-  beat(s, async () => {
-    if (key === 'house_welcome') {
-      focus(s, 16, 10);
-      if (page === 0) await Promise.all([walk(s, h.goldberry, 20, 10, 80), gather(s)]);
-      else await tween(s, h.goldberry, { y: h.goldberry.y - 2, yoyo: true }, 350);
-    } else if (key === 'house_supper') {
-      if (page === 0) await supper(s);
-      else await tween(s, h.tom, { y: h.tom.y - 2, yoyo: true }, 350);
-    } else if (key === 'house_bed') {
-      if (page === 0) await sleep(s);
-      else await wake(s);
-    } else if (key === 'house_stories') {
-      if (page === 0) await hearth(s);
-      else await tween(s, h.tom, { angle: 5, yoyo: true }, 400);
-    } else if (key === 'house_ring') {
-      const ring = s.journey.ring;
-      if (page === 0) {
-        await hearth(s);
-        ring
-          .setPosition(s.player.x + 5, s.player.y - 2)
-          .setVisible(true)
-          .setAlpha(1);
-        await tween(s, ring, { x: h.tom.x + 7, y: h.tom.y - 2 }, 1300);
-        await tween(s, h.tom, { angle: -5, yoyo: true }, 500);
-      } else if (page === 1) {
-        await tween(s, ring, { x: s.player.x + 5, y: s.player.y - 2 }, 1300);
-        s.player.setData('cinematicAlpha', 0.25);
-        await tween(s, s.player, { alpha: 0.25 }, 700);
-      } else {
-        await tween(s, ring, { x: s.player.x, y: s.player.y + 4, alpha: 0 }, 650);
-        ring.setVisible(false);
-        s.player.setData('cinematicAlpha', null);
-        await tween(s, s.player, { alpha: 1 }, 650);
-      }
-    } else if (key === 'house_farewell') {
-      focus(s, 17, 13);
-      if (page === 0) await Promise.all([gather(s), walk(s, h.tom, 19, 14, 100)]);
-      else await tween(s, h.tom, { angle: 5, yoyo: true }, 350);
-    }
-  });
+  beat(s, async () => pages[s.dialogIndex]?.(s, h));
 }

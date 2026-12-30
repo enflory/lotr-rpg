@@ -1,7 +1,7 @@
 import { gameState, setObjective } from '../state/GameState.js';
 import { breeObjective, isBreeBeat } from '../state/breeProgress.js';
 import { drawBreeScenery, drawBreeDecoy } from '../art/breeScenery.js';
-import { makePony, updatePonies } from './ponyEvent.js';
+import { createPonies, makePony, updatePonies } from './ponyEvent.js';
 import { innDialogue, restoreInnPositions } from './breeInnEvent.js';
 import { restDialogue, restoreRestPositions } from './breeRestEvent.js';
 import { departureDialogue } from './breeDepartureEvent.js';
@@ -139,6 +139,7 @@ export function breeCreate(s) {
       s.journey.ponies = [b.bill];
     }
   }
+  createPonies(s);
   restoreInnPositions(s);
   restoreRestPositions(s);
   refresh(s);

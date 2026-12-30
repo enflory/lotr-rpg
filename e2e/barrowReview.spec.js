@@ -39,16 +39,20 @@ test('the morning hill updates collected blades and recovered ponies immediately
   });
   const props = () =>
     page.evaluate(() => {
-      const b = window.__game.scene.getScene('WorldScene').journey.downs;
-      return { blades: b.blades.visible, ponies: b.ponies.length };
+      const { downs, ponies } = window.__game.scene.getScene('WorldScene').journey;
+      return {
+        blades: downs.blades.visible,
+        ponies: ponies?.filter((p) => p.visible).length ?? 0,
+        lumpkin: !!downs.lumpkin?.visible,
+      };
     });
-  expect(await props()).toEqual({ blades: true, ponies: 0 });
+  expect(await props()).toEqual({ blades: true, ponies: 0, lumpkin: false });
   await act(page, 'barrow_treasure');
-  expect(await props()).toEqual({ blades: false, ponies: 0 });
+  expect(await props()).toEqual({ blades: false, ponies: 0, lumpkin: false });
   await act(page, 'barrow_ponies');
-  expect(await props()).toEqual({ blades: false, ponies: 6 });
+  expect(await props()).toEqual({ blades: false, ponies: 5, lumpkin: true });
   await page.waitForTimeout(500);
-  expect(await props()).toEqual({ blades: false, ponies: 6 });
+  expect(await props()).toEqual({ blades: false, ponies: 5, lumpkin: true });
   expect(errors).toEqual([]);
 });
 

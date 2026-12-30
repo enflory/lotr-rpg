@@ -1,5 +1,5 @@
 import { COLLISION_TILES, T } from '../tileTypes.js';
-import { DOWNS_REST, DOWNS_STONE, BARROW_SONG } from '../barrowLandmarks.js';
+import { DOWNS_REST, DOWNS_STONE, BARROW_SONG, ROAD_TOM } from '../barrowLandmarks.js';
 import { field, clearing, wind, point, edge, smoothNoise } from './journeyMap.js';
 import { journeyCreate, journeyUpdate, journeyDialogue } from '../../events/journeyEvent.js';
 
@@ -306,7 +306,7 @@ export const eastroad = {
   doors: [],
   signs: [],
   interactions: [
-    point(14, 12, 'road_farewell', 'Farewell to Tom'),
+    point(ROAD_TOM.x, ROAD_TOM.y + 2, 'road_farewell', 'Farewell to Tom', (f) => !f.chapter3Complete),
     point(43, 12, 'road_east', 'The road toward Bree'),
     point(28, 9, 'road_dike', 'The old dike'),
   ],

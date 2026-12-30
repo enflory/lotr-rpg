@@ -7,6 +7,19 @@ export const tween = (s, targets, props, duration = 650) =>
     s.tweens.add({ targets, ...props, duration, ease: 'Sine.easeInOut', onComplete: resolve });
   });
 
+/**
+ * Stop someone who is walking about on their own while the player has control,
+ * so that a scene can take them up from where they are. The walk they were on
+ * is abandoned, not hurried to its end.
+ */
+export function halt(s, p) {
+  const ground = p.getData('ground');
+  s.tweens.killTweensOf(ground ? [p, ground] : p);
+  if (ground) p.setPosition(ground.x, ground.y);
+  p.setData('ground', null).setAngle(0);
+  p.anims.timeScale = 1;
+}
+
 export async function move(s, p, dest, speed = 72) {
   const dx = dest.x - p.x,
     dy = dest.y - p.y;
@@ -18,6 +31,7 @@ export async function move(s, p, dest, speed = 72) {
   // Tom skips on his own ground path; the bob never changes the route or depth.
   if (keyOf(p) === 'tom') {
     const ground = { x: p.x, y: p.y };
+    p.setData('ground', ground);
     await tween(
       s,
       ground,
@@ -31,7 +45,7 @@ export async function move(s, p, dest, speed = 72) {
       },
       duration,
     );
-    p.setPosition(dest.x, dest.y).setAngle(0);
+    p.setData('ground', null).setPosition(dest.x, dest.y).setAngle(0);
     p.anims.timeScale = 1;
     p.play(`tom-idle-${dir}`, true);
     return;

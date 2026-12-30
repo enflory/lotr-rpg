@@ -316,6 +316,14 @@ export const sfx = {
   },
 };
 
+// Tom whistling up the ponies: three notes, and the last of them held.
+sfx.whistle = () => {
+  if (!ctx) return;
+  const t = ctx.currentTime;
+  [[0, 88, 0.12], [0.13, 93, 0.12], [0.27, 100, 0.42]].forEach(([dt, m, len]) =>
+    tone(m, t + dt, len, 'sine', 0.2, master));
+};
+
 // Chapter 3: the wight's cold chant, Frodo's answering verse, breaking stone.
 sfx.chant = () => {
   if (!ctx) return;

@@ -1,5 +1,6 @@
 import { findWalkablePath, trailPosition } from '../state/partyMovement.js';
 import { walk, move, tween } from './storyMotion.js';
+import { trot } from './ponyEvent.js';
 
 export const friend = (s, key) => s.followers.find((p) => p.getData('key') === key);
 export const pause = (s, ms) => new Promise((resolve) => s.time.delayedCall(ms, resolve));
@@ -91,27 +92,6 @@ export async function walkBill(s, p, dest) {
         (p.x - route[i - 1].x !== route[i + 1].x - p.x ||
           p.y - route[i - 1].y !== route[i + 1].y - p.y)),
   );
-  for (const target of [...stops, dest]) {
-    const dx = target.x - p.x,
-      dy = target.y - p.y,
-      distance = Math.hypot(dx, dy);
-    if (Math.abs(dx) > 1) p.scaleX = dx < 0 ? -1 : 1;
-    await tween(
-      s,
-      p,
-      {
-        ...target,
-        onUpdate: (t) => {
-          const phase = (t.progress * distance) / 5;
-          p.setDepth(p.y + 5);
-          p.getData('legs').forEach((leg, i) => (leg.y = 3 + Math.sin(phase + i * Math.PI) * 2));
-          p.getData('body').y = -Math.abs(Math.sin(phase)) * 0.7;
-        },
-      },
-      Math.max(80, (distance / 70) * 1000),
-    );
-  }
-  p.getData('legs').forEach((leg) => (leg.y = 3));
-  p.getData('body').y = 0;
+  await trot(s, p, [...stops, dest]);
   p.setData('route', []).setData('target', null);
 }

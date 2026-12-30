@@ -50,3 +50,24 @@ export function drawHouseScenery(scene) {
   r(116, 62, 8, 1, 0x573a22); r(113, 64, 14, 1, 0xc09355);
   r(115, 66, 10, 1, 0xb68b50); r(117, 68, 6, 1, 0xaf844b);
 }
+
+// The same patches as the bed's own quilt (interiorDressing.js), drawn up to the
+// chin and rounded over whoever is under it.
+const QUILT = [0x4f6b45, 0x8aa06a, 0xd9c27a, 0x5f7d8a];
+/** @returns {any} graphics at alpha 0, for the bed whose tile is (x, row) */
+export function drawSleeper(scene, x, row) {
+  const g = scene.add.graphics({ x: x * 16, y: (row + 1) * 16 }).setDepth(row * 16 + 40).setAlpha(0);
+  const r = (dx, dy, w, h, c, a = 1) => g.fillStyle(c, a).fillRect(dx, dy, w, h);
+  for (let j = -1; j < 5; j++)
+    for (let i = 0; i < 6; i++) r(-1 + i * 3, -9 + j * 4, 3, 4, QUILT[(i + j * 2 + 4) % 4]);
+  // The sheet turned down over the edge of it.
+  r(-1, -14, 18, 3, 0xf4ecd2);
+  r(-1, -12, 18, 1, 0xc8bd9e);
+  // Light along the top of him, and shadow down either side.
+  r(4, -11, 8, 17, 0xfff2cc, 0.16);
+  r(6, -11, 4, 14, 0xfff2cc, 0.12);
+  r(1, -11, 2, 19, 0x1c2418, 0.22);
+  r(13, -11, 2, 19, 0x1c2418, 0.22);
+  r(4, 6, 8, 2, 0x1c2418, 0.18);
+  return g;
+}

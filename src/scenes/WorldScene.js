@@ -681,26 +681,27 @@ export class WorldScene extends Phaser.Scene {
       dot.setVisible(!p.when || p.when(gameState.flags));
     }
 
-    const action = (this.zone.interactions ?? [])
-      .filter(
-        (p) =>
-          (!p.when || p.when(gameState.flags)) &&
-          Math.hypot(this.player.x - (p.x * TILE_SIZE + 8), this.player.y - p.y * TILE_SIZE) < 25,
-      )
-      .sort(
-        (a, b) =>
-          Math.hypot(this.player.x - a.x * TILE_SIZE - 8, this.player.y - a.y * TILE_SIZE) -
-          Math.hypot(this.player.x - b.x * TILE_SIZE - 8, this.player.y - b.y * TILE_SIZE),
-      )[0];
+    // The nearest thing to look at, by whichever of its tiles is closest.
+    let action = null;
+    let spot = null;
+    let reach = 25;
+    for (const p of this.zone.interactions ?? []) {
+      if (p.when && !p.when(gameState.flags)) continue;
+      for (const [x, y] of p.spots ?? [[p.x, p.y]]) {
+        const dist = Math.hypot(this.player.x - (x * TILE_SIZE + 8), this.player.y - y * TILE_SIZE);
+        if (dist >= reach) continue;
+        reach = dist;
+        action = p;
+        spot = { x: x * TILE_SIZE + 8, y: y * TILE_SIZE };
+      }
+    }
     // An examine point takes the press ahead of a nearby NPC. The house beats
     // in the later chapters depend on it — Goldberry's cue is placed on top of
     // Goldberry — so a Chapter 1 point must simply be kept clear of anyone
     // there is a conversation to be had with.
     if (action) {
       this.hintIcon.owner = action;
-      this.hintIcon
-        .setVisible(true)
-        .setPosition(action.x * TILE_SIZE + 8, action.y * TILE_SIZE - 16);
+      this.hintIcon.setVisible(true).setPosition(spot.x, spot.y - 16);
       this.actionHint
         .setY(226 + UI_OY)
         .setText(`${this.actionVerb()} · ${action.label}`)
